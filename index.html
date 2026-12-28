@@ -141,6 +141,27 @@
             </svg>
             <span class="hidden sm:inline">WhatsApp</span>
           </a>
+
+          <!-- ВКонтакте (ссылка пока пустая — задаётся в CONFIG.VK_URL) -->
+          <a data-link="vk" href="#" target="_blank" rel="noopener noreferrer"
+             aria-label="Написать во ВКонтакте"
+             class="sharp inline-flex items-center gap-1.5 border border-hairline bg-ivory hover:border-graphite px-2.5 py-2 text-xs font-medium text-graphite transition-colors">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7c.2 6.2 3.4 10 9.1 10h.4v-3.6c2 .2 3.5 1.7 4.1 3.6H20c-.8-2.9-2.9-4.5-4.2-5.1 1.3-.8 3.2-2.6 3.6-4.9h-3c-.6 2.1-2.3 4-3.9 4.2V7H9.6v7.4C8 14 6.1 12 6 7H3z"></path>
+            </svg>
+            <span class="hidden md:inline">VK</span>
+          </a>
+
+          <!-- MAX (ссылка пока пустая — задаётся в CONFIG.MAX_URL) -->
+          <a data-link="max" href="#" target="_blank" rel="noopener noreferrer"
+             aria-label="Написать в MAX"
+             class="sharp inline-flex items-center gap-1.5 border border-hairline bg-ivory hover:border-graphite px-2.5 py-2 text-xs font-medium text-graphite transition-colors">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <path d="M7.5 15V9l4.5 4.2L16.5 9v6"></path>
+            </svg>
+            <span class="hidden md:inline">MAX</span>
+          </a>
         </div>
       </div>
     </div>
@@ -321,23 +342,42 @@
                   </label>
                   <div class="grid grid-cols-2 gap-2" role="group" aria-label="Выбор мессенджера">
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
                             data-messenger="telegram"
                             aria-pressed="true">
                       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M22 2L11 13"></path>
                         <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
                       </svg>
-                      Перейти в Telegram
+                      Telegram
                     </button>
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
                             data-messenger="whatsapp"
                             aria-pressed="false">
                       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
                       </svg>
-                      Перейти в WhatsApp
+                      WhatsApp
+                    </button>
+                    <button type="button"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                            data-messenger="vk"
+                            aria-pressed="false">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7c.2 6.2 3.4 10 9.1 10h.4v-3.6c2 .2 3.5 1.7 4.1 3.6H20c-.8-2.9-2.9-4.5-4.2-5.1 1.3-.8 3.2-2.6 3.6-4.9h-3c-.6 2.1-2.3 4-3.9 4.2V7H9.6v7.4C8 14 6.1 12 6 7H3z"></path>
+                      </svg>
+                      ВКонтакте
+                    </button>
+                    <button type="button"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                            data-messenger="max"
+                            aria-pressed="false">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                        <path d="M7.5 15V9l4.5 4.2L16.5 9v6"></path>
+                      </svg>
+                      MAX
                     </button>
                   </div>
                 </div>
@@ -623,7 +663,7 @@
             </p>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
             <a data-link="telegram" href="https://t.me/R_o_man_tik" target="_blank" rel="noopener noreferrer"
                class="sharp bg-burgundy hover:bg-burgundyDark text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -639,6 +679,23 @@
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
               </svg>
               Написать в WhatsApp
+            </a>
+
+            <a data-link="vk" href="#" target="_blank" rel="noopener noreferrer"
+               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7c.2 6.2 3.4 10 9.1 10h.4v-3.6c2 .2 3.5 1.7 4.1 3.6H20c-.8-2.9-2.9-4.5-4.2-5.1 1.3-.8 3.2-2.6 3.6-4.9h-3c-.6 2.1-2.3 4-3.9 4.2V7H9.6v7.4C8 14 6.1 12 6 7H3z"></path>
+              </svg>
+              Написать во ВКонтакте
+            </a>
+
+            <a data-link="max" href="#" target="_blank" rel="noopener noreferrer"
+               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                <path d="M7.5 15V9l4.5 4.2L16.5 9v6"></path>
+              </svg>
+              Написать в MAX
             </a>
           </div>
         </div>
@@ -684,7 +741,7 @@
       </div>
       <div class="p-6 overflow-y-auto text-xs sm:text-sm text-charcoal leading-relaxed space-y-3">
         <p>
-          <strong>1. Оператор:</strong> [Укажите ФИО ИП / Самозанятого / Название антикварного кабинета], г. Санкт-Петербург, тел.: <span data-text="phone">+7 (904) 225-17-14</span>.
+          <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, комментарии к ним, а также данные, которые пользователь добровольно передаёт при переходе в мессенджеры Telegram, WhatsApp, ВКонтакте или MAX для получения оценки.
         </p>
         <p>
           <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, комментарии к ним, а также данные, которые пользователь добровольно передаёт при переходе в мессенджеры Telegram или WhatsApp для получения оценки.
@@ -705,33 +762,53 @@
     </div>
   </div>
 
+  <!-- Ненавязчивое уведомление (тост) для неподключённых ссылок мессенджеров -->
+  <div id="siteToast"
+       role="status"
+       aria-live="polite"
+       class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 sharp bg-graphite text-ivory border border-bronze/50 px-5 py-3 text-xs sm:text-sm shadow-lg max-w-[92vw] text-center">
+  </div>
+
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT: КОНФИГУРАЦИЯ, ЗАГРУЗКА ФОТО И ПЕРЕНАПРАВЛЕНИЕ В ЧАТ       -->
   <!-- ===================================================================== -->
   <script>
     /**
      * =====================================================================
-     * НАСТРОЙКИ САЙТА (ЗАМЕНИТЕ НА РЕАЛЬНЫЕ ДАННЫЕ ДЯДИ)
+     * НАСТРОЙКИ САЙТА
+     * Токен Telegram-бота теперь безопасно хранится на сервере в main.go!
      * =====================================================================
      */
     const CONFIG = {
-      // 1. Токен Telegram-бота (получить у @BotFather).
-      // Если оставить пустым — сайт работает в режиме прямого перехода:
-      // сразу формирует текст с телефоном и перекидывает клиента в Telegram или WhatsApp.
-      TELEGRAM_BOT_TOKEN: "",
+      // 1. Адрес Go-бэкенда для приёма заявок и фото.
+      // Когда запустите сайт через main.go, укажите "/api/lead" (или полный URL сервера).
+      // Пока пусто — сайт работает в автономном режиме прямого перехода в мессенджер.
+      BACKEND_API_URL: "",
 
-      // 2. ID чата эксперта в Telegram (узнать у @userinfobot), куда бот пришлёт фото и заявку.
-      TELEGRAM_CHAT_ID: "",
+      // 2. Юзернейм Telegram-бота БЕЗ @ (например, "antikvar_eval_bot").
+      // Если указан — клиент перенаправляется именно в БОТА (чтобы дядя отвечал от лица бота).
+      TELEGRAM_BOT_USERNAME: "",
 
-      // 3. Никнейм эксперта в Telegram БЕЗ символа @ (сейчас настроен на тебя)
+      // 3. Резервный личный ник Telegram БЕЗ @ (используется, пока TELEGRAM_BOT_USERNAME пустой)
       TELEGRAM_USERNAME: "R_o_man_tik",
 
-      // 4. Номер WhatsApp эксперта в международном формате ТОЛЬКО ЦИФРЫ (сейчас настроен на тебя)
+      // 4. Номер WhatsApp в международном формате ТОЛЬКО ЦИФРЫ
       WHATSAPP_PHONE: "79042251714",
 
-      // 5. Номер телефона для звонков (отображается в шапке и политике конфиденциальности)
+      // 5. Ссылки на ВКонтакте и MAX (пока пустые — подставите ссылки на группу/бота позже)
+      VK_URL: "",
+      MAX_URL: "",
+
+      // 6. Номер телефона для звонков (отображается в шапке и политике конфиденциальности)
       PHONE_DISPLAY: "+7 (904) 225-17-14",
       PHONE_RAW: "+79042251714"
+    };
+
+    const MESSENGER_LABELS = {
+      telegram: "Telegram",
+      whatsapp: "WhatsApp",
+      vk: "ВКонтакте",
+      max: "MAX"
     };
 
     // Состояние формы
@@ -754,8 +831,20 @@
     const appraisalForm = document.getElementById("appraisalForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusBox = document.getElementById("statusBox");
+    const siteToast = document.getElementById("siteToast");
+    let toastTimer = null;
 
-    // Безопасное экранирование HTML (защита от сломанной вёрстки в комментариях/именах файлов)
+    // Показать короткое уведомление внизу экрана (вместо alert)
+    function showToast(text) {
+      siteToast.textContent = text;
+      siteToast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        siteToast.classList.add("hidden");
+      }, 3600);
+    }
+
+    // Безопасное экранирование HTML
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -765,17 +854,41 @@
         .replace(/'/g, "&#39;");
     }
 
+    // Привязка ссылки или заглушки к кнопке мессенджера
+    function bindOptionalMessengerLink(selector, url, label) {
+      const cleanUrl = (url || "").trim();
+      document.querySelectorAll(selector).forEach((el) => {
+        if (cleanUrl) {
+          el.href = cleanUrl;
+          el.onclick = null;
+        } else {
+          el.href = "#";
+          el.onclick = (e) => {
+            e.preventDefault();
+            showToast(`Ссылка на ${label} скоро будет добавлена. Сейчас можно написать в Telegram или WhatsApp.`);
+          };
+        }
+      });
+    }
+
     // 1. Инициализация всех ссылок и контактов по всему сайту из CONFIG
     function initStaticMessengerLinks() {
+      const cleanBot = CONFIG.TELEGRAM_BOT_USERNAME.replace(/^@/, "").trim();
       const cleanTg = CONFIG.TELEGRAM_USERNAME.replace(/^@/, "").trim();
       const cleanWa = CONFIG.WHATSAPP_PHONE.replace(/\D/g, "");
 
+      // Если настроен бот — все кнопки Telegram ведут прямо в бота
+      const tgTarget = cleanBot ? `https://t.me/${cleanBot}?start=site` : `https://t.me/${cleanTg}`;
+
       document.querySelectorAll('[data-link="telegram"]').forEach((el) => {
-        el.href = `https://t.me/${cleanTg}`;
+        el.href = tgTarget;
       });
       document.querySelectorAll('[data-link="whatsapp"]').forEach((el) => {
         el.href = `https://wa.me/${cleanWa}`;
       });
+      bindOptionalMessengerLink('[data-link="vk"]', CONFIG.VK_URL, "ВКонтакте");
+      bindOptionalMessengerLink('[data-link="max"]', CONFIG.MAX_URL, "MAX");
+
       document.querySelectorAll('[data-link="phone"]').forEach((el) => {
         el.href = `tel:${CONFIG.PHONE_RAW}`;
         el.textContent = CONFIG.PHONE_DISPLAY;
@@ -964,11 +1077,11 @@
     });
 
     // 5. Формирование текста сообщения и ссылки на мессенджер
-    function buildMessageText(photosSentToBot) {
+    function buildMessageText(photosSentToServer, leadId) {
       const phone = phoneInput.value.trim();
       const comment = commentInput.value.trim();
       const parts = [
-        `Здравствуйте! Хочу оценить антиквариат.`,
+        leadId ? `Здравствуйте! Заявка #${leadId} на оценку антиквариата.` : `Здравствуйте! Хочу оценить антиквариат.`,
         `Категория: ${state.category}.`
       ];
 
@@ -980,8 +1093,8 @@
         parts.push(`Комментарий: ${comment}`);
       }
 
-      if (photosSentToBot && state.files.length > 0) {
-        parts.push(`Фотографии (${state.files.length} шт.) уже отправлены через форму на сайте.`);
+      if (photosSentToServer && state.files.length > 0) {
+        parts.push(`Фотографии (${state.files.length} шт.) уже переданы эксперту через сайт.`);
       } else if (state.files.length > 0) {
         parts.push(`Сейчас прикреплю ${state.files.length} фото в этот чат.`);
       } else {
@@ -991,77 +1104,62 @@
       return parts.join("\n");
     }
 
-    function buildMessengerUrl(text) {
+    function buildMessengerUrl(text, leadId) {
       const encoded = encodeURIComponent(text);
+      const cleanBot = CONFIG.TELEGRAM_BOT_USERNAME.replace(/^@/, "").trim();
       const cleanTg = CONFIG.TELEGRAM_USERNAME.replace(/^@/, "").trim();
       const cleanWa = CONFIG.WHATSAPP_PHONE.replace(/\D/g, "");
 
+      if (state.messenger === "telegram") {
+        // Приоритет — Telegram-бот (с deep-link привязкой к заявке, если есть leadId)
+        if (cleanBot) {
+          const startParam = leadId ? `lead_${leadId}` : "site";
+          return `https://t.me/${cleanBot}?start=${encodeURIComponent(startParam)}`;
+        }
+        return `https://t.me/${cleanTg}?text=${encoded}`;
+      }
       if (state.messenger === "whatsapp") {
         return `https://wa.me/${cleanWa}?text=${encoded}`;
       }
-      return `https://t.me/${cleanTg}?text=${encoded}`;
+      if (state.messenger === "vk") {
+        return CONFIG.VK_URL.trim();
+      }
+      if (state.messenger === "max") {
+        return CONFIG.MAX_URL.trim();
+      }
+      return "";
     }
 
     // Безопасное открытие мессенджера на всех платформах (включая Safari на iPhone/iPad)
     function openMessengerSafely(url) {
+      if (!url) return;
       const popup = window.open(url, "_blank", "noopener,noreferrer");
-      // Если мобильный браузер заблокировал всплывающее окно — перенаправляем в текущей вкладке
       if (!popup || popup.closed || typeof popup.closed === "undefined") {
         window.location.href = url;
       }
     }
 
-    // Отправка текстовой заявки в Telegram Bot API (если фото не прикреплены)
-    async function sendTextToTelegramBot(messageText) {
-      const botToken = CONFIG.TELEGRAM_BOT_TOKEN.trim();
-      const chatId = CONFIG.TELEGRAM_CHAT_ID.trim();
-      const baseUrl = `https://api.telegram.org/bot${botToken}`;
-
-      const res = await fetch(`${baseUrl}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: messageText
-        })
-      });
-      if (!res.ok) throw new Error("Ошибка отправки заявки в Telegram");
-    }
-
-    // Отправка фото в Telegram Bot API (если указан токен и chat_id)
-    async function sendPhotosToTelegramBot(captionText) {
-      const botToken = CONFIG.TELEGRAM_BOT_TOKEN.trim();
-      const chatId = CONFIG.TELEGRAM_CHAT_ID.trim();
-      const baseUrl = `https://api.telegram.org/bot${botToken}`;
-
-      if (state.files.length === 1) {
-        const formData = new FormData();
-        formData.append("chat_id", chatId);
-        formData.append("photo", state.files[0].file);
-        formData.append("caption", captionText);
-
-        const res = await fetch(`${baseUrl}/sendPhoto`, { method: "POST", body: formData });
-        if (!res.ok) throw new Error("Ошибка отправки фото в Telegram");
-        return;
-      }
-
-      // Несколько фото — через sendMediaGroup
+    // Отправка заявки и фотографий на Go-сервер (POST /api/lead)
+    async function sendLeadToGoBackend() {
       const formData = new FormData();
-      formData.append("chat_id", chatId);
+      formData.append("category", state.category);
+      formData.append("phone", phoneInput.value.trim());
+      formData.append("comment", commentInput.value.trim());
+      formData.append("messenger", state.messenger);
 
-      const media = state.files.map((item, idx) => {
-        const attachName = `photo${idx}`;
-        formData.append(attachName, item.file);
-        return {
-          type: "photo",
-          media: `attach://${attachName}`,
-          caption: idx === 0 ? captionText : undefined
-        };
+      state.files.forEach((item) => {
+        formData.append("photos", item.file, item.file.name);
       });
 
-      formData.append("media", JSON.stringify(media));
-      const res = await fetch(`${baseUrl}/sendMediaGroup`, { method: "POST", body: formData });
-      if (!res.ok) throw new Error("Ошибка отправки группы фото в Telegram");
+      const res = await fetch(CONFIG.BACKEND_API_URL.trim(), {
+        method: "POST",
+        body: formData
+      });
+
+      if (!res.ok) {
+        throw new Error(`Ошибка сервера (${res.status})`);
+      }
+      return res.json();
     }
 
     function showStatus(htmlContent) {
@@ -1073,7 +1171,7 @@
     appraisalForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      // Проверка согласия по 152-ФЗ (если клиент ввёл телефон или отправляет заявку)
+      // Проверка согласия по 152-ФЗ
       if (!privacyConsent.checked) {
         showStatus(`
           <p class="font-medium text-burgundy">Подтвердите согласие на обработку данных</p>
@@ -1094,55 +1192,64 @@
         return;
       }
 
-      const messengerLabel = state.messenger === "whatsapp" ? "WhatsApp" : "Telegram";
-      const hasBotConfig = Boolean(CONFIG.TELEGRAM_BOT_TOKEN.trim() && CONFIG.TELEGRAM_CHAT_ID.trim());
+      const messengerLabel = MESSENGER_LABELS[state.messenger] || "мессенджер";
+      const hasBackend = Boolean(CONFIG.BACKEND_API_URL.trim());
       const phoneVal = phoneInput.value.trim();
-      const commentVal = commentInput.value.trim();
 
-      // Сценарий А: Настроен Telegram-бот (отправляем и с фото, и без фото — чтобы номер телефона точно дошёл)
-      if (hasBotConfig) {
+      // Сценарий А: Подключён Go-сервер (фото и телефон безопасно уходят на бэкенд -> в бота дяде)
+      if (hasBackend) {
         submitBtn.disabled = true;
         submitBtn.textContent = state.files.length > 0 ? "Отправляем фото эксперту..." : "Отправляем заявку...";
         showStatus(`<p class="text-xs text-charcoal">Передаём заявку эксперту, пожалуйста подождите...</p>`);
 
         try {
-          const botLines = [
-            `Новая заявка с сайта!`,
-            `Категория: ${state.category}`,
-            phoneVal ? `Телефон: ${phoneVal}` : `Телефон: не указан`,
-            commentVal ? `Комментарий: ${commentVal}` : null,
-            `Выбранный мессенджер: ${messengerLabel}`
-          ].filter(Boolean).join("\n");
+          const data = await sendLeadToGoBackend();
+          const leadId = data.lead_id || "";
+          const chatText = buildMessageText(true, leadId);
 
-          if (state.files.length > 0) {
-            await sendPhotosToTelegramBot(botLines);
+          // Для Telegram используем готовую ссылку на бота от Go-сервера (с ?start=lead_...)
+          const chatUrl = (state.messenger === "telegram" && data.bot_start_url)
+            ? data.bot_start_url
+            : buildMessengerUrl(chatText, leadId);
+
+          if (chatUrl) {
+            showStatus(`
+              <p class="font-medium text-graphite">Заявка ${leadId ? "#" + escapeHtml(leadId) + " " : ""}успешно отправлена эксперту.</p>
+              <p class="text-xs text-charcoal leading-relaxed">
+                ${state.messenger === "telegram"
+                  ? "Нажмите «Запустить» (Start) в открывшемся Telegram-боте, чтобы получать ответы эксперта прямо в чат."
+                  : `Открываем диалог в ${messengerLabel}${phoneVal ? " — эксперт также сможет перезвонить вам" : ""}.`}
+              </p>
+              <a href="${chatUrl}" target="_blank" rel="noopener noreferrer"
+                 class="sharp inline-block mt-1 bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
+                Открыть ${state.messenger === "telegram" ? "Telegram-бота" : messengerLabel} &rarr;
+              </a>
+            `);
+            openMessengerSafely(chatUrl);
           } else {
-            await sendTextToTelegramBot(botLines);
+            showStatus(`
+              <p class="font-medium text-graphite">Заявка ${leadId ? "#" + escapeHtml(leadId) + " " : ""}получена экспертом.</p>
+              <p class="text-xs text-charcoal leading-relaxed">
+                Чат в ${messengerLabel} пока настраивается, но ваша заявка уже передана эксперту. ${phoneVal ? "Он свяжется с вами по указанному номеру телефона." : "Вы также можете написать напрямую в Telegram или WhatsApp."}
+              </p>
+            `);
           }
-
-          const chatText = buildMessageText(state.files.length > 0);
-          const chatUrl = buildMessengerUrl(chatText);
-
-          showStatus(`
-            <p class="font-medium text-graphite">Заявка успешно отправлена эксперту.</p>
-            <p class="text-xs text-charcoal">Открываем чат в ${messengerLabel}${phoneVal ? " — эксперт также сможет позвонить вам по указанному номеру" : ""}.</p>
-            <a href="${chatUrl}" target="_blank" rel="noopener noreferrer"
-               class="sharp inline-block mt-1 bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
-              Открыть чат в ${messengerLabel} &rarr;
-            </a>
-          `);
-
-          openMessengerSafely(chatUrl);
         } catch (err) {
-          const fallbackText = buildMessageText(false);
-          const fallbackUrl = buildMessengerUrl(fallbackText);
+          const fallbackText = buildMessageText(false, "");
+          const fallbackUrl = buildMessengerUrl(fallbackText, "");
           showStatus(`
-            <p class="font-medium text-burgundy">Не удалось отправить заявку автоматически.</p>
-            <p class="text-xs text-charcoal">Нажмите кнопку ниже, чтобы перейти напрямую в ${messengerLabel} — текст заявки уже заполнен.</p>
-            <a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer"
-               class="sharp inline-block mt-1 bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
-              Перейти в ${messengerLabel} &rarr;
-            </a>
+            <p class="font-medium text-burgundy">Не удалось отправить заявку через сервер.</p>
+            <p class="text-xs text-charcoal">
+              ${fallbackUrl
+                ? `Нажмите кнопку ниже, чтобы перейти напрямую в ${messengerLabel}.`
+                : `Попробуйте выбрать Telegram или WhatsApp или позвоните нам по номеру ${escapeHtml(CONFIG.PHONE_DISPLAY)}.`}
+            </p>
+            ${fallbackUrl ? `
+              <a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer"
+                 class="sharp inline-block mt-1 bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
+                Перейти в ${messengerLabel} &rarr;
+              </a>
+            ` : ""}
           `);
         } finally {
           submitBtn.disabled = false;
@@ -1151,21 +1258,33 @@
         return;
       }
 
-      // Сценарий Б: Прямой переход в мессенджер (без Telegram-бота)
-      const chatText = buildMessageText(false);
-      const chatUrl = buildMessengerUrl(chatText);
+      // Сценарий Б: Автономный режим без Go-сервера (прямой переход в бота или мессенджер)
+      const chatText = buildMessageText(false, "");
+      const chatUrl = buildMessengerUrl(chatText, "");
+
+      if (!chatUrl) {
+        showStatus(`
+          <p class="font-medium text-burgundy">Ссылка на ${messengerLabel} пока не подключена</p>
+          <p class="text-xs text-charcoal leading-relaxed">
+            Укажите ссылку в настройках <code>CONFIG</code> или выберите Telegram / WhatsApp для моментальной оценки.
+          </p>
+        `);
+        return;
+      }
+
+      const isTgBot = state.messenger === "telegram" && Boolean(CONFIG.TELEGRAM_BOT_USERNAME.trim());
 
       showStatus(`
-        <p class="font-medium text-graphite">Заявка сформирована — открываем ${messengerLabel}</p>
+        <p class="font-medium text-graphite">Заявка сформирована — открываем ${isTgBot ? "Telegram-бота" : messengerLabel}</p>
         <p class="text-xs text-charcoal leading-relaxed">
           ${state.files.length > 0
-            ? `Вы выбрали ${state.files.length} фото. Прикрепите их в открывшемся диалоге (либо укажите <code>TELEGRAM_BOT_TOKEN</code> в настройках кода, чтобы фото улетали автоматически).`
+            ? `Вы выбрали ${state.files.length} фото. Подключите Go-сервер (<code>BACKEND_API_URL: "/api/lead"</code>), чтобы фото улетали автоматически, или отправьте их в открывшемся чате.`
             : `Нажмите кнопку ниже, если чат не открылся автоматически.`}
         </p>
         <div class="sharp bg-ivory border border-hairline p-2.5 text-[11px] text-charcoal whitespace-pre-line">${escapeHtml(chatText)}</div>
         <a href="${chatUrl}" target="_blank" rel="noopener noreferrer"
            class="sharp inline-block bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
-          Открыть ${messengerLabel} с готовым текстом &rarr;
+          Открыть ${isTgBot ? "Telegram-бота" : messengerLabel} &rarr;
         </a>
       `);
 
