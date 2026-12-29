@@ -23,8 +23,9 @@ import (
 
 // =============================================================================
 // 1. КОНФИГУРАЦИЯ ПРОЕКТА
-// Значения можно задать через переменные окружения (рекомендуется на сервере)
-// или временно прописать прямо в функции loadConfig() для локального теста.
+// Секретные ключи НЕ хранятся в коде:
+// - Локально на ПК они автоматически читаются из файла .env (который в .gitignore)
+// - На сервере (хостинге) задаются в разделе Environment Variables
 // =============================================================================
 
 type Config struct {
@@ -38,12 +39,51 @@ type Config struct {
 	MaxToken string
 }
 
+// loadDotEnv аккуратно считывает локальный файл .env (если он существует).
+// Реальные переменные окружения сервера всегда имеют приоритет над файлом .env.
+func loadDotEnv(filename string) {
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		return // На хостинге файла .env нет — это нормально
+	}
+
+	for _, line := range strings.Split(string(raw), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		key, val, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key = strings.TrimSpace(key)
+		val = strings.TrimSpace(val)
+
+		// Убираем кавычки вокруг значения, если они есть ("..." или '...')
+		if len(val) >= 2 && ((val[0] == '"' && val[len(val)-1] == '"') || (val[0] == '\'' && val[len(val)-1] == '\'')) {
+			val = val[1 : len(val)-1]
+		}
+
+		// Не перезаписываем переменные, уже заданные системой/хостингом
+		if key != "" && os.Getenv(key) == "" {
+			_ = os.Setenv(key, val)
+		}
+	}
+}
+
 func loadConfig() Config {
+	loadDotEnv(".env")
+
 	adminID, _ := strconv.ParseInt(strings.TrimSpace(os.Getenv("ADMIN_CHAT_ID")), 10, 64)
 
 	addr := strings.TrimSpace(os.Getenv("SERVER_ADDR"))
 	if addr == "" {
-		addr = ":8080"
+		// Поддержка переменной PORT, которую автоматически задают облачные хостинги
+		if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
+			addr = ":" + port
+		} else {
+			addr = ":8080"
+		}
 	}
 
 	stateFile := strings.TrimSpace(os.Getenv("STATE_FILE"))
