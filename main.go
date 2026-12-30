@@ -15,6 +15,8 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,8 +37,14 @@ type Config struct {
 	TelegramBotUsername string // Резервный @username бота (без @), если getMe временно недоступен
 	TelegramProxyURL    string // Прокси для доступа к Telegram API (http://... или socks5://...)
 	TelegramAPIBaseURL  string // Кастомный адрес API (по умолчанию https://api.telegram.org)
-	AdminChatID         int64  // Telegram Chat ID эксперта (дяди)
+	AdminChatID         int64  // Telegram Chat ID оценщика (узнаётся командой /id у бота)
 	StateFile           string // Файл для сохранения заявок и связок чатов между перезапусками
+
+	// Публичные контакты оценщика (опционально задаются в .env, чтобы не править HTML)
+	AppraiserPhoneDisplay string
+	AppraiserPhoneRaw     string
+	AppraiserTelegram     string
+	AppraiserWhatsApp     string
 
 	// Задел на будущее для единой архитектуры мессенджеров (доставка заявок эксперту в VK / MAX)
 	VKToken  string
@@ -104,15 +112,19 @@ func loadConfig() Config {
 	}
 
 	return Config{
-		ServerAddr:          addr,
-		TelegramBotToken:    strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
-		TelegramBotUsername: strings.TrimPrefix(strings.TrimSpace(os.Getenv("TELEGRAM_BOT_USERNAME")), "@"),
-		TelegramProxyURL:    strings.TrimSpace(os.Getenv("TELEGRAM_PROXY_URL")),
-		TelegramAPIBaseURL:  apiBase,
-		AdminChatID:         adminID,
-		StateFile:           stateFile,
-		VKToken:             strings.TrimSpace(os.Getenv("VK_TOKEN")),
-		MaxToken:            strings.TrimSpace(os.Getenv("MAX_TOKEN")),
+		ServerAddr:            addr,
+		TelegramBotToken:      strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
+		TelegramBotUsername:   strings.TrimPrefix(strings.TrimSpace(os.Getenv("TELEGRAM_BOT_USERNAME")), "@"),
+		TelegramProxyURL:      strings.TrimSpace(os.Getenv("TELEGRAM_PROXY_URL")),
+		TelegramAPIBaseURL:    apiBase,
+		AdminChatID:           adminID,
+		StateFile:             stateFile,
+		AppraiserPhoneDisplay: strings.TrimSpace(os.Getenv("APPRAISER_PHONE_DISPLAY")),
+		AppraiserPhoneRaw:     strings.TrimSpace(os.Getenv("APPRAISER_PHONE_RAW")),
+		AppraiserTelegram:     strings.TrimPrefix(strings.TrimSpace(os.Getenv("APPRAISER_TELEGRAM")), "@"),
+		AppraiserWhatsApp:     strings.TrimSpace(os.Getenv("APPRAISER_WHATSAPP")),
+		VKToken:               strings.TrimSpace(os.Getenv("VK_TOKEN")),
+		MaxToken:              strings.TrimSpace(os.Getenv("MAX_TOKEN")),
 	}
 }
 
@@ -404,8 +416,12 @@ func NewTelegramProvider(cfg Config, store *Store) *TelegramProvider {
 	transport.Proxy = http.ProxyFromEnvironment
 
 	if cfg.TelegramProxyURL != "" {
-		if parsed, err := url.Parse(cfg.TelegramProxyURL); err != nil {
-			log.Printf("[telegram] некорректный TELEGRAM_PROXY_URL: %v", err)
+		proxyRaw := cfg.TelegramProxyURL
+		if !strings.Contains(proxyRaw, "://") {
+			proxyRaw = "http://" + proxyRaw
+		}
+		if parsed, err := url.Parse(proxyRaw); err != nil || parsed.Host == "" {
+			log.Printf("[telegram] некорректный TELEGRAM_PROXY_URL: %q (%v)", cfg.TelegramProxyURL, err)
 		} else {
 			transport.Proxy = http.ProxyURL(parsed)
 			log.Printf("[telegram] используется прокси: %s://%s", parsed.Scheme, parsed.Host)
@@ -624,21 +640,85 @@ func (t *TelegramProvider) SendLeadToAdmin(ctx context.Context, lead *Lead, phot
 	// Для фото/альбомов Telegram строго ограничивает caption в 1024 символа
 	safeCaption := truncateRunes(caption, 1000)
 
-	// Вариант 2: одно фото
+	// Вариант 2: одно фото (с резервной отправкой как документ, если формат вроде HEIC не принят sendPhoto)
 	if len(photos) == 1 {
 		msgID, err := t.sendSinglePhoto(ctx, t.adminChatID, photos[0], safeCaption)
 		if err != nil {
-			return nil, errors.New(t.sanitizeErr(err))
+			log.Printf("[telegram] sendPhoto не прошёл (%s), пробуем отправить как файл (sendDocument)...", t.sanitizeErr(err))
+			docID, docErr := t.sendDocument(ctx, t.adminChatID, photos[0], safeCaption)
+			if docErr != nil {
+				return nil, errors.New(t.sanitizeErr(err))
+			}
+			return []int64{docID}, nil
 		}
 		return []int64{msgID}, nil
 	}
 
-	// Вариант 3: альбом из нескольких фото (sendMediaGroup, макс. 10)
+	// Вариант 3: альбом из нескольких фото (sendMediaGroup, макс. 10) с резервом через sendDocument
 	ids, err := t.sendMediaGroup(ctx, t.adminChatID, photos, safeCaption)
 	if err != nil {
-		return nil, errors.New(t.sanitizeErr(err))
+		log.Printf("[telegram] sendMediaGroup не прошёл (%s), отправляем фото оценщику по одному как файлы...", t.sanitizeErr(err))
+		fallbackIDs := make([]int64, 0, len(photos))
+		for i, p := range photos {
+			docCaption := ""
+			if i == 0 {
+				docCaption = safeCaption
+			}
+			docID, docErr := t.sendDocument(ctx, t.adminChatID, p, docCaption)
+			if docErr != nil {
+				return nil, errors.New(t.sanitizeErr(err))
+			}
+			fallbackIDs = append(fallbackIDs, docID)
+		}
+		return fallbackIDs, nil
 	}
 	return ids, nil
+}
+
+func (t *TelegramProvider) sendDocument(ctx context.Context, chatID int64, photo UploadedPhoto, caption string) (int64, error) {
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+
+	_ = writer.WriteField("chat_id", strconv.FormatInt(chatID, 10))
+	if caption != "" {
+		_ = writer.WriteField("caption", caption)
+	}
+
+	part, err := writer.CreateFormFile("document", photo.Filename)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := part.Write(photo.Data); err != nil {
+		return 0, err
+	}
+	if err := writer.Close(); err != nil {
+		return 0, err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.apiURL("sendDocument"), &buf)
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+
+	resp, err := t.httpClient.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+
+	var tgResp tgResponse
+	if err := json.NewDecoder(resp.Body).Decode(&tgResp); err != nil {
+		return 0, err
+	}
+	if !tgResp.OK {
+		return 0, fmt.Errorf("telegram sendDocument: %s", tgResp.Description)
+	}
+	var msg tgMessage
+	if err := json.Unmarshal(tgResp.Result, &msg); err != nil {
+		return 0, err
+	}
+	return msg.MessageID, nil
 }
 
 func (t *TelegramProvider) sendSinglePhoto(ctx context.Context, chatID int64, photo UploadedPhoto, caption string) (int64, error) {
@@ -1027,6 +1107,29 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
+// saveUploadedPhotosBackup сохраняет копии загруженных фото в папку uploads/<leadID>/,
+// чтобы снимки не потерялись даже при временном сбое Telegram/прокси.
+func saveUploadedPhotosBackup(leadID string, photos []UploadedPhoto) {
+	if len(photos) == 0 {
+		return
+	}
+	dir := filepath.Join("uploads", leadID)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		log.Printf("[uploads] не удалось создать папку %s: %v", dir, err)
+		return
+	}
+	for i, p := range photos {
+		ext := strings.ToLower(filepath.Ext(p.Filename))
+		if ext == "" || len(ext) > 8 {
+			ext = ".jpg"
+		}
+		outPath := filepath.Join(dir, fmt.Sprintf("photo_%02d%s", i+1, ext))
+		if err := os.WriteFile(outPath, p.Data, 0600); err != nil {
+			log.Printf("[uploads] ошибка сохранения %s: %v", outPath, err)
+		}
+	}
+}
+
 func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -1071,8 +1174,12 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 				if err != nil || len(data) == 0 {
 					continue
 				}
+				safeName := filepath.Base(strings.TrimSpace(fh.Filename))
+				if safeName == "" || safeName == "." || safeName == string(filepath.Separator) {
+					safeName = fmt.Sprintf("photo_%d.jpg", len(photos)+1)
+				}
 				photos = append(photos, UploadedPhoto{
-					Filename: fh.Filename,
+					Filename: safeName,
 					Data:     data,
 				})
 			}
@@ -1089,28 +1196,41 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 			CreatedAt:   time.Now(),
 		}
 
-		// Все веб-заявки отправляем эксперту в его рабочий мессенджер (Telegram; далее легко добавить VK / MAX)
+		// Сохраняем резервную копию присланных фото на сервере
+		saveUploadedPhotosBackup(lead.ID, photos)
+
+		// Все веб-заявки отправляем напрямую оценщику (ADMIN_CHAT_ID)
 		var botStartURL string
-		if tg, ok := hub.Get("telegram"); ok && tg.IsEnabled() {
-			msgIDs, err := tg.SendLeadToAdmin(r.Context(), lead, photos)
-			if err != nil {
-				// Сохраняем заявку локально даже при сбое доставки, чтобы контакт клиента не пропал
-				store.SaveLead(lead)
-				log.Printf("[api] ошибка отправки заявки #%s (%s) в Telegram: %v", lead.ID, lead.Phone, err)
-				writeJSON(w, http.StatusBadGateway, map[string]any{
-					"ok":    false,
-					"error": "не удалось доставить заявку эксперту, попробуйте ещё раз или позвоните напрямую",
-				})
-				return
-			}
-			lead.AdminMessageIDs = msgIDs
-			lead.Delivered = true
-			botStartURL = tg.BotStartURL(lead.ID)
+		tg, ok := hub.Get("telegram")
+		if !ok || !tg.IsEnabled() {
+			store.SaveLead(lead)
+			log.Printf("[api] заявка #%s сохранена, но TELEGRAM_BOT_TOKEN не настроен в .env", lead.ID)
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{
+				"ok":    false,
+				"error": "бот доставки заявок не настроен на сервере (проверьте TELEGRAM_BOT_TOKEN и ADMIN_CHAT_ID в .env)",
+			})
+			return
 		}
 
+		msgIDs, err := tg.SendLeadToAdmin(r.Context(), lead, photos)
+		if err != nil {
+			// Сохраняем заявку локально даже при сбое доставки, чтобы контакт клиента не пропал
+			store.SaveLead(lead)
+			log.Printf("[api] ошибка отправки заявки #%s (%s) оценщику: %v", lead.ID, lead.Phone, err)
+			writeJSON(w, http.StatusBadGateway, map[string]any{
+				"ok":    false,
+				"error": "не удалось доставить заявку оценщику в Telegram (проверьте прокси TELEGRAM_PROXY_URL и ADMIN_CHAT_ID в .env)",
+			})
+			return
+		}
+
+		lead.AdminMessageIDs = msgIDs
+		lead.Delivered = true
+		botStartURL = tg.BotStartURL(lead.ID)
+
 		store.SaveLead(lead)
-		log.Printf("[api] создана заявка #%s (тел=%s, категория=%s, фото=%d, связь=%s, доставлено=%v)",
-			lead.ID, lead.Phone, lead.Category, lead.PhotosCount, lead.Messenger, lead.Delivered)
+		log.Printf("[api] заявка #%s доставлена оценщику (тел=%s, категория=%s, фото=%d, связь=%s)",
+			lead.ID, lead.Phone, lead.Category, lead.PhotosCount, lead.Messenger)
 
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":            true,
@@ -1124,30 +1244,83 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 // 8. ТОЧКА ВХОДА
 // =============================================================================
 
-// handleConfigEndpoint отдаёт фронтенду только публичный @username бота (без токенов!)
-func handleConfigEndpoint(tg *TelegramProvider) http.HandlerFunc {
+// handleConfigEndpoint отдаёт фронтенду только публичные настройки (без секретных токенов!)
+func handleConfigEndpoint(cfg Config, tg *TelegramProvider) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{
-			"ok":           true,
-			"bot_username": tg.BotUsername(),
-			"bot_enabled":  tg.IsEnabled(),
+			"ok":            true,
+			"bot_username":  tg.BotUsername(),
+			"bot_enabled":   tg.IsEnabled() && cfg.AdminChatID != 0,
+			"phone_display": cfg.AppraiserPhoneDisplay,
+			"phone_raw":     cfg.AppraiserPhoneRaw,
+			"telegram":      cfg.AppraiserTelegram,
+			"whatsapp":      cfg.AppraiserWhatsApp,
 		})
 	}
 }
 
-// safeStaticHandler раздаёт только index.html и папку images/,
-// чтобы никто не мог скачать .env, main.go или bot_state.json через браузер.
+// isAllowedImageExt разрешает отдавать только безопасные форматы изображений.
+func isAllowedImageExt(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif":
+		return true
+	default:
+		return false
+	}
+}
+
+// safeStaticHandler раздаёт index.html и разрешённые изображения из папки images/ или корня проекта
+// (например, office-1.jpg и office-2.jpg), но строго блокирует .env, main.go, bot_state.json и uploads/.
+// Используем path.Clean (а не filepath.Clean), чтобы URL-пути корректно работали и на Windows, и на Linux.
 func safeStaticHandler() http.Handler {
-	imagesFS := http.StripPrefix("/images/", http.FileServer(http.Dir("images")))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		cleanPath := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
+		if strings.Contains(cleanPath, "..") {
+			http.NotFound(w, r)
+			return
+		}
+
+		if cleanPath == "" || cleanPath == "." || cleanPath == "index.html" {
 			http.ServeFile(w, r, "index.html")
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/images/") {
-			imagesFS.ServeHTTP(w, r)
+
+		// Запрос вида /images/office-1.jpg -> ищем в images/, а если там нет — в корне проекта
+		if strings.HasPrefix(cleanPath, "images/") {
+			base := path.Base(cleanPath)
+			if isAllowedImageExt(base) {
+				inImages := filepath.Join("images", base)
+				if info, err := os.Stat(inImages); err == nil && !info.IsDir() {
+					http.ServeFile(w, r, inImages)
+					return
+				}
+				if info, err := os.Stat(base); err == nil && !info.IsDir() {
+					http.ServeFile(w, r, base)
+					return
+				}
+			}
+			http.NotFound(w, r)
 			return
 		}
+
+		// Запрос вида /office-1.jpg напрямую из корня (только безопасные картинки, без подпапок)
+		if !strings.Contains(cleanPath, "/") && isAllowedImageExt(cleanPath) {
+			if info, err := os.Stat(cleanPath); err == nil && !info.IsDir() {
+				http.ServeFile(w, r, cleanPath)
+				return
+			}
+			inImages := filepath.Join("images", cleanPath)
+			if info, err := os.Stat(inImages); err == nil && !info.IsDir() {
+				http.ServeFile(w, r, inImages)
+				return
+			}
+		}
+
 		http.NotFound(w, r)
 	})
 }
@@ -1183,7 +1356,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/lead", handleLeadEndpoint(hub, store))
-	mux.HandleFunc("/api/config", handleConfigEndpoint(tgProvider))
+	mux.HandleFunc("/api/config", handleConfigEndpoint(cfg, tgProvider))
 	mux.Handle("/", safeStaticHandler())
 
 	srv := &http.Server{
