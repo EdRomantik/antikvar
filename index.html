@@ -6,12 +6,12 @@
   <title>Частный эксперт — Скупка и оценка антиквариата</title>
   <meta name="description" content="Частная скупка и быстрая оценка антиквариата по фото за 5 минут. Старинная живопись, православные иконы, редкие книги до 1917 г., антикварная мебель, нагрудные знаки СССР. Выплата до 90% от рыночной стоимости." />
 
-  <!-- Подключение шрифтов Google Fonts с поддержкой кириллицы: Cormorant Garamond + Inter -->
+  <!-- Подключение классических шрифтов с поддержкой кириллицы: Cormorant Garamond + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS для адаптивной сетки и строгой вёрстки -->
+  <!-- Tailwind CSS для адаптивной Mobile-First сетки -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -37,7 +37,7 @@
   </script>
 
   <style>
-    /* Базовые настройки типографики, адаптивности и скролла */
+    /* Базовые настройки типографики и плавного скролла */
     html {
       scroll-behavior: smooth;
       background-color: #FAF9F6;
@@ -54,15 +54,17 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Быстрый отклик на касания без 300мс задержки на смартфонах */
     button, a, label, input {
       touch-action: manipulation;
     }
 
-    /* Строгие углы (аукционный минимализм) */
+    /* Строгие углы в эстетике аукционного дома */
     .sharp {
       border-radius: 2px;
     }
 
+    /* Мягкая подсветка области загрузки фото при переходе с карточки направления */
     @keyframes subtleHighlight {
       0% { border-color: #9A7B4F; background-color: #F3F1EC; }
       50% { border-color: #6B1D1D; background-color: #EFECE5; }
@@ -72,21 +74,30 @@
       animation: subtleHighlight 1.6s ease-out;
     }
 
+    /* Состояние при перетаскивании файлов */
     .dropzone-dragover {
       border-color: #6B1D1D !important;
       background-color: #F3F1EC !important;
     }
 
-    .cat-btn[aria-pressed="true"],
+    /* Активная кнопка выбора категории */
+    .cat-btn[aria-pressed="true"] {
+      background-color: #1A1A1A;
+      color: #FAF9F6;
+      border-color: #1A1A1A;
+    }
+
+    /* Активная кнопка способа обратной связи */
     .msg-btn[aria-pressed="true"] {
       background-color: #1A1A1A;
       color: #FAF9F6;
       border-color: #1A1A1A;
     }
 
+    /* Подсветка обязательного поля при ошибке валидации */
     .input-error {
       border-color: #6B1D1D !important;
-      background-color: #FDF8F8 !important;
+      background-color: #FDF7F7 !important;
     }
   </style>
 </head>
@@ -94,18 +105,21 @@
 
   <!-- ===================================================================== -->
   <!-- 1. МИНИМАЛИСТИЧНАЯ ШАПКА (HEADER)                                     -->
+  <!-- Контакты можно менять в CONFIG ниже или через переменные .env сервера -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-sm border-b border-hairline">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Название и регион -->
       <a href="#" class="group flex flex-col">
         <span class="font-serif text-xl sm:text-2xl font-semibold tracking-wide uppercase leading-none text-graphite">
           ЧАСТНЫЙ ЭКСПЕРТ
         </span>
         <span class="text-[11px] sm:text-xs text-charcoal tracking-wider uppercase mt-1">
-          Антикварный кабинет &bull; Санкт-Петербург и ЛО &bull; Выезд на дом
+          Антикварный салон &bull; Санкт-Петербург и ЛО &bull; Выезд на дом
         </span>
       </a>
 
+      <!-- Телефон и быстрые иконки мессенджеров -->
       <div class="flex items-center gap-2 sm:gap-3 ml-auto">
         <a data-link="phone" href="tel:+79042251714"
            class="text-sm sm:text-base font-medium tracking-tight text-graphite hover:text-burgundy transition-colors px-1 py-1 whitespace-nowrap">
@@ -138,48 +152,100 @@
 
   <main>
     <!-- ===================================================================== -->
-    <!-- 2. ПЕРВЫЙ ЭКРАН (HERO) — ГЛАВНЫЙ КОНВЕРСИОННЫЙ БЛОК                   -->
+    <!-- 2. ПЕРВЫЙ ЭКРАН (HERO): ОФФЕР, ФОТО ОФИСА И ФОРМА БЫСТРОЙ ОЦЕНКИ      -->
     <!-- ===================================================================== -->
     <section id="appraisal" class="border-b border-hairline">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
-          <!-- Левая колонка: Оффер и 3 твёрдые выгоды -->
-          <div class="lg:col-span-6 lg:pt-2">
-            <p class="text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-bronze mb-4">
+          <!-- Левая колонка: Оффер, 3 выгоды и фотографии офиса в самом верху -->
+          <div class="lg:col-span-6 lg:pt-1">
+            <p class="text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-bronze mb-3">
               Частная скупка и оценка антиквариата
             </p>
 
-            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.06] tracking-tight text-graphite">
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[52px] font-semibold leading-[1.06] tracking-tight text-graphite">
               Не отдавайте историю за бесценок. Узнайте реальную цену за 5 минут.
             </h1>
 
-            <p class="mt-5 text-base sm:text-lg leading-relaxed text-charcoal">
+            <p class="mt-4 text-base sm:text-lg leading-relaxed text-charcoal">
               Выкупаем антиквариат напрямую для частных коллекций — без посредников и ломбардных наценок.
-              <span class="text-graphite font-medium">Выплачиваем до 90% от рыночной стоимости.</span>
+              <span class="text-graphite font-medium">Выплачиваем до 90% от реальной рыночной стоимости.</span>
             </p>
 
-            <div class="mt-8 border-t border-hairline">
-              <div class="py-3.5 border-b border-hairline flex items-baseline gap-4">
+            <!-- 3 конкретные выгоды с тонкими разделителями -->
+            <div class="mt-6 border-t border-hairline">
+              <div class="py-3 border-b border-hairline flex items-baseline gap-4">
                 <span class="font-serif text-lg font-semibold text-bronze shrink-0">01</span>
-                <p class="text-sm sm:text-base text-graphite font-medium">Оценка по фото за 5–10 минут прямо через сайт</p>
+                <p class="text-sm sm:text-base text-graphite font-medium">Оценка по фото за 5–10 минут</p>
               </div>
-              <div class="py-3.5 border-b border-hairline flex items-baseline gap-4">
+              <div class="py-3 border-b border-hairline flex items-baseline gap-4">
                 <span class="font-serif text-lg font-semibold text-bronze shrink-0">02</span>
                 <p class="text-sm sm:text-base text-graphite font-medium">Деньги наличными или переводом в день обращения</p>
               </div>
-              <div class="py-3.5 border-b border-hairline flex items-baseline gap-4">
+              <div class="py-3 border-b border-hairline flex items-baseline gap-4">
                 <span class="font-serif text-lg font-semibold text-bronze shrink-0">03</span>
                 <p class="text-sm sm:text-base text-graphite font-medium">Полная конфиденциальность и бесплатный выезд</p>
               </div>
             </div>
 
-            <p class="mt-6 text-sm text-charcoal leading-relaxed border-l-2 border-bronze pl-4">
-              Пришлите снимки прямо с этой страницы — без переходов в сторонние приложения. Оценщик лично назовёт сумму выкупа и приедет с деньгами сегодня.
+            <!-- ФОТОГРАФИИ ОФИСА (перенесены наверх в первый экран) -->
+            <!-- Пути к файлам: image/ofice-1.jpg и image/ofice-2.jpg -->
+            <div class="mt-7">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-bronze">
+                  Наш офис в Санкт-Петербурге
+                </span>
+                <span class="text-[11px] text-charcoal">
+                  Нажмите на фото, чтобы увеличить
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <!-- Фото офиса 1 -->
+                <button type="button"
+                        data-lightbox-src="image/office-1.jpg"
+                        data-lightbox-caption="Наш офис в Санкт-Петербурге"
+                        class="group sharp border border-hairline bg-white overflow-hidden text-left cursor-pointer focus:outline-none focus:border-graphite transition-colors">
+                  <div class="aspect-[4/3] bg-stonewarm overflow-hidden relative">
+                    <img src="image/office-1.jpg"
+                         alt="Наш офис в Санкт-Петербурге"
+                         loading="eager"
+                         onerror="handleOfficeImgError(this, 1)"
+                         class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500" />
+                  </div>
+                  <div class="px-3 py-2 border-t border-hairline bg-white flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-graphite truncate">Офис</span>
+                    <span class="text-[11px] text-bronze shrink-0 group-hover:text-burgundy transition-colors">Увеличить</span>
+                  </div>
+                </button>
+
+                <!-- Фото офиса 2 -->
+                <button type="button"
+                        data-lightbox-src="image/office-2.jpg"
+                        data-lightbox-caption="Экспозиция и витрины антиквариата"
+                        class="group sharp border border-hairline bg-white overflow-hidden text-left cursor-pointer focus:outline-none focus:border-graphite transition-colors">
+                  <div class="aspect-[4/3] bg-stonewarm overflow-hidden relative">
+                    <img src="image/office-2.jpg"
+                         alt="Экспозиция и витрины антиквариата"
+                         loading="eager"
+                         onerror="handleOfficeImgError(this, 2)"
+                         class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500" />
+                  </div>
+                  <div class="px-3 py-2 border-t border-hairline bg-white flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-graphite truncate">Экспозиция</span>
+                    <span class="text-[11px] text-bronze shrink-0 group-hover:text-burgundy transition-colors">Увеличить</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-5 text-sm text-charcoal leading-relaxed border-l-2 border-bronze pl-4">
+              Отправьте снимки прямо через форму — эксперт назовёт честную сумму выкупа и приедет с наличными сегодня или примет вас в офисе.
             </p>
           </div>
 
-          <!-- Правая колонка: Интерактивный виджет быстрой оценки -->
+          <!-- Правая колонка: Интерактивный виджет быстрой оценки на сайте -->
           <div class="lg:col-span-6">
             <div class="sharp bg-white border border-hairline p-5 sm:p-7">
               <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
@@ -213,11 +279,11 @@
                       Нажмите, чтобы выбрать фото, или перетащите их сюда
                     </p>
                     <p class="text-xs text-charcoal mt-1">
-                      Можно сразу с камеры телефона &bull; Общий вид, оборот, клейма
+                      Можно сразу с камеры телефона &bull; Общий вид, оборот, клейма (до 10 фото)
                     </p>
                   </div>
 
-                  <!-- Превью загруженных фотографий -->
+                  <!-- Миниатюры выбранных фото -->
                   <div id="previewContainer" class="hidden mt-3">
                     <div class="flex items-center justify-between text-xs text-charcoal mb-2">
                       <span id="fileCountLabel">Выбрано фото: 0</span>
@@ -275,10 +341,10 @@
                   </div>
                 </div>
 
-                <!-- 3. ОБЯЗАТЕЛЬНЫЙ номер телефона для обратной связи -->
+                <!-- 3. ОБЯЗАТЕЛЬНЫЙ номер телефона -->
                 <div>
                   <label for="phoneInput" class="block text-xs font-medium uppercase tracking-wider text-charcoal mb-2">
-                    3. Ваш телефон для связи <span class="text-burgundy">*</span>
+                    3. Ваш номер телефона <span class="text-burgundy font-semibold">*</span>
                   </label>
                   <input id="phoneInput"
                          name="phone"
@@ -289,45 +355,45 @@
                          aria-required="true"
                          placeholder="+7 (999) 000-00-00"
                          class="sharp w-full border border-hairline bg-ivory px-3.5 py-2.5 text-base sm:text-sm text-graphite placeholder:text-charcoal/60 focus:outline-none focus:border-graphite transition-colors" />
-                  <p id="phoneError" class="hidden mt-1.5 text-xs text-burgundy font-medium" role="alert"></p>
+                  <p id="phoneError" class="hidden mt-1.5 text-xs font-medium text-burgundy"></p>
                   <p class="mt-1 text-[11px] text-charcoal">
-                    Обязательное поле — чтобы оценщик сообщил вам точную сумму выкупа
+                    Обязательно — эксперт сообщит оценку по указанному номеру
                   </p>
                 </div>
 
-                <!-- 4. Выбор удобного способа получения оценки -->
+                <!-- 4. Выбор удобного способа получения ответа (без принудительного редиректа) -->
                 <div>
                   <label class="block text-xs font-medium uppercase tracking-wider text-charcoal mb-2">
                     4. Как вам удобнее получить оценку?
                   </label>
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Удобный способ связи">
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
                             data-messenger="phone"
                             aria-pressed="true">
                       Звонок / SMS
                     </button>
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
                             data-messenger="telegram"
                             aria-pressed="false">
                       Telegram
                     </button>
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
                             data-messenger="max"
                             aria-pressed="false">
                       MAX
                     </button>
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2 px-2 text-xs font-medium text-graphite hover:border-graphite transition-colors cursor-pointer"
                             data-messenger="whatsapp"
                             aria-pressed="false">
                       WhatsApp
                     </button>
                   </div>
-                  <p id="deliveryHint" class="mt-1.5 text-[11px] text-charcoal leading-relaxed">
-                    Заявка и фото отправляются оценщику прямо с сайта — он перезвонит вам в течение 5–10 минут.
+                  <p class="mt-1.5 text-[11px] text-charcoal">
+                    Фото уходят эксперту напрямую с сайта — устанавливать сторонние приложения и VPN не нужно.
                   </p>
                 </div>
 
@@ -339,6 +405,7 @@
                   <input id="commentInput"
                          name="comment"
                          type="text"
+                         maxlength="400"
                          placeholder="Кратко: размер, год, клейма или ваши пожелания"
                          class="sharp w-full border border-hairline bg-ivory px-3.5 py-2.5 text-base sm:text-sm text-graphite placeholder:text-charcoal/60 focus:outline-none focus:border-graphite transition-colors" />
                 </div>
@@ -350,23 +417,23 @@
                          class="mt-0.5 w-4 h-4 accent-[#6B1D1D] border border-hairline shrink-0 cursor-pointer" />
                   <span class="text-[11px] leading-relaxed text-charcoal">
                     Согласен(на) на обработку персональных данных в соответствии с
-                    <button type="button" data-open-privacy class="underline text-graphite hover:text-burgundy transition-colors">
+                    <button type="button" data-open-privacy class="underline text-graphite hover:text-burgundy transition-colors cursor-pointer">
                       Политикой конфиденциальности
                     </button>
                     (152-ФЗ).
                   </span>
                 </label>
 
-                <!-- Главная кнопка CTA -->
+                <!-- Главная кнопка отправки -->
                 <div class="pt-1">
                   <button id="submitBtn"
                           type="submit"
-                          class="sharp w-full bg-burgundy hover:bg-burgundyDark disabled:opacity-60 text-ivory font-medium text-sm sm:text-base tracking-wide py-4 px-6 transition-colors cursor-pointer">
-                    Отправить на оценку
+                          class="sharp w-full bg-burgundy hover:bg-burgundyDark disabled:opacity-60 disabled:cursor-not-allowed text-ivory font-medium text-sm sm:text-base tracking-wide py-4 px-6 transition-colors cursor-pointer">
+                    Отправить фото эксперту
                   </button>
                 </div>
 
-                <!-- Встроенный блок статуса (без alert) -->
+                <!-- Встроенный блок статуса (без alert / confirm) -->
                 <div id="statusBox" class="hidden sharp border border-bronze/50 bg-stonewarm p-4 text-sm text-graphite space-y-2.5" aria-live="polite"></div>
               </form>
             </div>
@@ -399,10 +466,10 @@
           <article class="group sharp border border-hairline bg-white flex flex-col justify-between overflow-hidden">
             <div>
               <div class="aspect-[4/3] bg-stonewarm border-b border-hairline overflow-hidden relative">
-                <!-- При публикации можно заменить src на: /images/painting.jpg -->
+                <!-- Можно заменить src на локальный файл: image/painting.jpg -->
                 <img
                   src="https://commons.wikimedia.org/wiki/Special:FilePath/Nikolai_Sverchkov_-_Troika_(1).jpg?width=900"
-                  alt="Старинная русская живопись маслом — зимняя тройка XIX века"
+                  alt="Старинная русская живопись маслом"
                   loading="lazy"
                   referrerpolicy="no-referrer"
                   onerror="this.onerror=null;this.src='https://placehold.co/800x600/F3F1EC/5A5650?text=%D0%A1%D1%82%D0%B0%D1%80%D0%B8%D0%BD%D0%BD%D0%B0%D1%8F+%D0%B6%D0%B8%D0%B2%D0%BE%D0%BF%D0%B8%D1%81%D1%8C';"
@@ -428,10 +495,10 @@
           <article class="group sharp border border-hairline bg-white flex flex-col justify-between overflow-hidden">
             <div>
               <div class="aspect-[4/3] bg-stonewarm border-b border-hairline overflow-hidden relative">
-                <!-- При публикации можно заменить src на: /images/icon.jpg -->
+                <!-- Можно заменить src на локальный файл: image/icon.jpg -->
                 <img
                   src="https://commons.wikimedia.org/wiki/Special:FilePath/Vladimir%27s_icon_oklad_(Antip_Kuzmichev,_1899-1908,_GIM)_by_shakko.jpg?width=900"
-                  alt="Старинная православная икона в окладе с жемчугом и камнями"
+                  alt="Старинная православная икона в окладе"
                   loading="lazy"
                   referrerpolicy="no-referrer"
                   onerror="this.onerror=null;this.src='https://placehold.co/800x600/F3F1EC/5A5650?text=%D0%9F%D1%80%D0%B0%D0%B2%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B5+%D0%B8%D0%BA%D0%BE%D0%BD%D1%8B';"
@@ -457,10 +524,10 @@
           <article class="group sharp border border-hairline bg-white flex flex-col justify-between overflow-hidden">
             <div>
               <div class="aspect-[4/3] bg-stonewarm border-b border-hairline overflow-hidden relative">
-                <!-- При публикации можно заменить src на: /images/books.jpg -->
+                <!-- Можно заменить src на локальный файл: image/books.jpg -->
                 <img
                   src="https://commons.wikimedia.org/wiki/Special:FilePath/Oldbooks-02.jpg?width=900"
-                  alt="Дореволюционные антикварные книги в кожаных переплётах"
+                  alt="Дореволюционные редкие книги в кожаных переплётах"
                   loading="lazy"
                   referrerpolicy="no-referrer"
                   onerror="this.onerror=null;this.src='https://placehold.co/800x600/F3F1EC/5A5650?text=%D0%A0%D0%B5%D0%B4%D0%BA%D0%B8%D0%B5+%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8';"
@@ -486,10 +553,10 @@
           <article class="group sharp border border-hairline bg-white flex flex-col justify-between overflow-hidden">
             <div>
               <div class="aspect-[4/3] bg-stonewarm border-b border-hairline overflow-hidden relative">
-                <!-- При публикации можно заменить src на: /images/furniture.jpg -->
+                <!-- Можно заменить src на локальный файл: image/furniture.jpg -->
                 <img
                   src="https://commons.wikimedia.org/wiki/Special:FilePath/Bureau_table_(desk)_MET_DP-14204-114.jpg?width=900"
-                  alt="Антикварное деревянное бюро XVIII–XIX века"
+                  alt="Антикварное деревянное бюро"
                   loading="lazy"
                   referrerpolicy="no-referrer"
                   onerror="this.onerror=null;this.src='https://placehold.co/800x600/F3F1EC/5A5650?text=%D0%90%D0%BD%D1%82%D0%B8%D0%BA%D0%B2%D0%B0%D1%80%D0%BD%D0%B0%D1%8F+%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C';"
@@ -515,24 +582,25 @@
           <article class="group sharp border border-hairline bg-white flex flex-col justify-between sm:col-span-2 lg:col-span-2 overflow-hidden">
             <div class="grid grid-cols-1 md:grid-cols-12 h-full">
               <div class="md:col-span-5 aspect-[4/3] md:aspect-auto bg-stonewarm border-b md:border-b-0 md:border-r border-hairline overflow-hidden relative">
-                <!-- При публикации можно заменить src на: /images/faleristics-ussr.jpg (нагрудные знаки СССР, НЕ госнаграды!) -->
+                <!-- Советский коллекционный нагрудный знак на винте (ГТО СССР 1931 г., НЕ госнаграда).
+                     При желании можно заменить на свой локальный файл: image/ussr-badges.jpg -->
                 <img
-                  src="https://commons.wikimedia.org/wiki/Special:FilePath/Excellence_in_the_Hunting_Industry_USSR_Badge_of_Honor.jpg?width=900"
-                  alt="Коллекционный нагрудный знак СССР — советская фалеристика"
+                  src="https://commons.wikimedia.org/wiki/Special:FilePath/1931_%D0%A1%D0%A1%D0%A1%D0%A0_%D0%93%D0%A2%D0%9E.jpg?width=900"
+                  alt="Советский коллекционный нагрудный знак СССР"
                   loading="lazy"
                   referrerpolicy="no-referrer"
                   onerror="this.onerror=null;this.src='https://placehold.co/800x600/F3F1EC/5A5650?text=%D0%97%D0%BD%D0%B0%D0%BA%D0%B8+%D0%A1%D0%A1%D0%A1%D0%A0';"
-                  class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  class="w-full h-full object-contain bg-stonewarm p-3 group-hover:scale-[1.03] transition-transform duration-500"
                 />
               </div>
               <div class="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between">
                 <div>
                   <h3 class="font-serif text-2xl font-semibold text-graphite">Нагрудные знаки и фалеристика СССР</h3>
                   <p class="mt-2 text-sm text-charcoal leading-relaxed">
-                    Советские ведомственные и памятные нагрудные знаки («Отличник», «Ударник», ромбы об окончании ВУЗов, спортивные и комсомольские знаки), жетоны и настольные медали СССР.
+                    Тяжёлые эмалевые знаки СССР на винте, ведомственные знаки («Отличники», «Ударники»), ромбы ВУЗов, спортивные и комсомольские знаки, жетоны и настольные медали.
                   </p>
                   <p class="mt-2 text-[11px] text-charcoal/80 leading-relaxed">
-                    Государственные награды (ордена и госмедали) СССР и РФ не выкупаются в соответствии со ст. 324 УК РФ.
+                    * Кроме государственных наград СССР, РСФСР и РФ (ст. 324 УК РФ).
                   </p>
                 </div>
                 <div class="pt-4">
@@ -545,83 +613,6 @@
             </div>
           </article>
 
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 3.5. НАШ АНТИКВАРНЫЙ КАБИНЕТ (РЕАЛЬНЫЕ ФОТОГРАФИИ ОФИСА И ЭКСПОЗИЦИИ) -->
-    <!-- Файлы office-1.jpg и office-2.jpg могут лежать в корне или в images/  -->
-    <!-- ===================================================================== -->
-    <section class="border-b border-hairline bg-ivory">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div class="max-w-2xl">
-            <p class="text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-bronze mb-2.5">
-              Личный приём и репутация
-            </p>
-            <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-tight text-graphite">
-              Наш антикварный кабинет
-            </h2>
-            <p class="mt-3 text-sm sm:text-base text-charcoal leading-relaxed">
-              Принимаем по предварительной записи в закрытом кабинете в Санкт-Петербурге или бесплатно выезжаем к вам на дом.
-            </p>
-          </div>
-          <p class="text-xs text-charcoal uppercase tracking-wider shrink-0">
-            Нажмите на фото для увеличения
-          </p>
-        </div>
-
-        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Фото офиса 1 -->
-          <figure class="group sharp border border-hairline bg-white overflow-hidden">
-            <button type="button"
-                    data-lightbox-src="/images/office-1.jpg"
-                    data-lightbox-fallback="office-1.jpg"
-                    data-lightbox-caption="Приватный кабинет для осмотра предметов, экспертной оценки и конфиденциального расчёта"
-                    class="block w-full text-left cursor-zoom-in focus:outline-none">
-              <div class="aspect-[4/3] bg-stonewarm border-b border-hairline overflow-hidden">
-                <img
-                  src="/images/office-1.jpg"
-                  alt="Антикварный кабинет для личной оценки и конфиденциального расчёта"
-                  loading="lazy"
-                  onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='office-1.jpg';}else{this.onerror=null;this.src='https://placehold.co/900x675/F3F1EC/5A5650?text=office-1.jpg';}"
-                  class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
-                />
-              </div>
-            </button>
-            <figcaption class="p-5 sm:p-6">
-              <h3 class="font-serif text-2xl font-semibold text-graphite">Приватный кабинет для оценки</h3>
-              <p class="mt-1.5 text-sm text-charcoal leading-relaxed">
-                Спокойная закрытая обстановка без посторонних: профессиональный осмотр предмета и расчёт сразу после согласования цены.
-              </p>
-            </figcaption>
-          </figure>
-
-          <!-- Фото офиса 2 -->
-          <figure class="group sharp border border-hairline bg-white overflow-hidden">
-            <button type="button"
-                    data-lightbox-src="/images/office-2.jpg"
-                    data-lightbox-fallback="office-2.jpg"
-                    data-lightbox-caption="Экспозиция и участие в антикварных салонах: живопись, православные иконы, бронза и фарфор"
-                    class="block w-full text-left cursor-zoom-in focus:outline-none">
-              <div class="aspect-[4/3] bg-stonewarm border-b border-hairline overflow-hidden">
-                <img
-                  src="/images/office-2.jpg"
-                  alt="Экспозиция антикварного салона — живопись, иконы в окладах, фарфор и бронза"
-                  loading="lazy"
-                  onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='office-2.jpg';}else{this.onerror=null;this.src='https://placehold.co/900x675/F3F1EC/5A5650?text=office-2.jpg';}"
-                  class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
-                />
-              </div>
-            </button>
-            <figcaption class="p-5 sm:p-6">
-              <h3 class="font-serif text-2xl font-semibold text-graphite">Экспозиция и профильный опыт</h3>
-              <p class="mt-1.5 text-sm text-charcoal leading-relaxed">
-                Постоянное участие в антикварных салонах и прямая работа с частными коллекционерами позволяют предлагать высокую цену выкупа.
-              </p>
-            </figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -666,6 +657,7 @@
           </div>
         </div>
 
+        <!-- Строка твёрдых аргументов -->
         <div class="mt-8 sharp border border-hairline bg-ivory grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-hairline">
           <div class="px-5 py-4 flex items-center gap-3">
             <span class="w-1.5 h-1.5 bg-bronze shrink-0" aria-hidden="true"></span>
@@ -694,23 +686,30 @@
               Есть антиквариат, но сомневаетесь в его ценности?
             </h2>
             <p class="mt-3 text-sm sm:text-base text-ivory/75 leading-relaxed">
-              Оценка полностью бесплатна и ни к чему вас не обязывает. Отправьте фото через форму на сайте или свяжитесь с оценщиком напрямую.
+              Оценка полностью бесплатна и ни к чему вас не обязывает. Отправьте фото прямо через форму на сайте или напишите в мессенджер.
             </p>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3 shrink-0">
             <a href="#appraisal"
                class="sharp bg-burgundy hover:bg-burgundyDark text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
-              Отправить фото на сайте &uarr;
+              Отправить фото на сайте
             </a>
 
             <a data-link="telegram" href="https://t.me/R_o_man_tik" target="_blank" rel="noopener noreferrer"
-               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-5 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2L11 13"></path>
+                <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+              </svg>
               Telegram
             </a>
 
             <a data-link="whatsapp" href="https://wa.me/79042251714" target="_blank" rel="noopener noreferrer"
-               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-5 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
               WhatsApp
             </a>
           </div>
@@ -725,14 +724,14 @@
   <footer class="bg-ivory border-t border-hairline">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-charcoal">
-        <p>&copy; 2026 Частный эксперт (Антикварный кабинет). Санкт-Петербург и Ленинградская область.</p>
+        <p>&copy; 2026 Частный эксперт (Антикварный салон). Санкт-Петербург и Ленинградская область.</p>
         <button type="button" data-open-privacy class="text-left sm:text-right underline hover:text-graphite transition-colors cursor-pointer">
           Политика конфиденциальности (152-ФЗ)
         </button>
       </div>
 
       <p class="text-[11px] leading-relaxed text-charcoal/80 pt-3 border-t border-hairline">
-        Мы не покупаем и не продаём государственные награды СССР и РФ (в соответствии со ст. 324 УК РФ). Информация на сайте не является публичной офертой (ст. 437 ГК РФ).
+        Мы не покупаем и не продаём государственные награды СССР, РСФСР и РФ (в соответствии со ст. 324 УК РФ). Информация на сайте не является публичной офертой (ст. 437 ГК РФ).
       </p>
     </div>
   </footer>
@@ -757,10 +756,10 @@
       </div>
       <div class="p-6 overflow-y-auto text-xs sm:text-sm text-charcoal leading-relaxed space-y-3">
         <p>
-          <strong>1. Оператор:</strong> [Укажите ФИО ИП / Самозанятого / Название антикварного кабинета], г. Санкт-Петербург, тел.: <span data-text="phone">+7 (904) 225-17-14</span>.
+          <strong>1. Оператор:</strong> Частный эксперт (Антикварный салон), г. Санкт-Петербург, тел.: <span data-text="phone">+7 (904) 225-17-14</span>.
         </p>
         <p>
-          <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, комментарии к ним и выбранный способ обратной связи, добровольно переданные пользователем через форму на сайте или мессенджер.
+          <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, комментарии к ним и выбранный способ обратной связи.
         </p>
         <p>
           <strong>3. Цель обработки:</strong> проведение предварительной оценки предметов старины, обратная связь с пользователем и организация встречи по его запросу.
@@ -779,70 +778,66 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- МОДАЛЬНОЕ ОКНО: ПРОСМОТР ФОТОГРАФИЙ КАБИНЕТА (LIGHTBOX)               -->
+  <!-- МОДАЛЬНОЕ ОКНО: ПРОСМОТР ФОТОГРАФИЙ ОФИСА (LIGHTBOX)                  -->
   <!-- ===================================================================== -->
   <div id="photoLightbox"
-       class="hidden fixed inset-0 z-50 bg-graphite/85 flex items-center justify-center p-4"
+       class="hidden fixed inset-0 z-50 bg-graphite/90 flex items-center justify-center p-4"
        role="dialog"
        aria-modal="true"
-       aria-label="Просмотр фотографии кабинета">
+       aria-label="Просмотр фотографии офиса">
     <div class="relative max-w-4xl w-full flex flex-col items-center">
-      <button type="button" id="closeLightboxBtn" aria-label="Закрыть фото"
-              class="self-end mb-2 text-ivory/85 hover:text-ivory text-3xl leading-none px-2 py-1 cursor-pointer">
+      <button type="button" id="closeLightboxBtn" aria-label="Закрыть просмотр"
+              class="sharp self-end mb-2 bg-ivory/15 hover:bg-ivory/25 text-ivory text-2xl leading-none w-9 h-9 flex items-center justify-center cursor-pointer transition-colors">
         &times;
       </button>
-      <img id="lightboxImg" src="" alt="" class="sharp max-h-[80vh] w-auto max-w-full object-contain border border-ivory/20 bg-graphite" />
-      <p id="lightboxCaption" class="mt-3 text-center text-xs sm:text-sm text-ivory/85 max-w-2xl"></p>
+      <img id="lightboxImg" src="" alt="Фотография офиса"
+           class="sharp max-h-[80vh] w-auto max-w-full object-contain border border-ivory/20 bg-graphite" />
+      <p id="lightboxCaption" class="mt-3 text-xs sm:text-sm text-ivory/85 text-center"></p>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: ЗАГРУЗКА ФОТО, ВАЛИДАЦИЯ ТЕЛЕФОНА И ОТПРАВКА НА БЭКЕНД    -->
+  <!-- JAVASCRIPT: ЗАГРУЗКА ФОТО, ВАЛИДАЦИЯ И ОТПРАВКА НА СЕРВЕР (/api/lead) -->
   <!-- ===================================================================== -->
   <script>
     /**
-     * ПУБЛИЧНЫЕ НАСТРОЙКИ ФРОНТЕНДА
-     * Все заявки и фото отправляются на Go-сервер (/api/lead), который доставляет
-     * их оценщику по ADMIN_CHAT_ID из файла .env (без редиректа клиента).
+     * ПУБЛИЧНЫЕ НАСТРОЙКИ ПО УМОЛЧАНИЮ (без секретных токенов!).
+     * Если в .env на сервере указаны APPRAISER_PHONE_DISPLAY, APPRAISER_TELEGRAM и т.п.,
+     * они автоматически подгрузятся из /api/config и заменят эти значения.
      */
-    const API_ORIGIN = window.location.protocol === "file:" ? "http://localhost:8080" : "";
-
     const CONFIG = {
-      API_LEAD_URL: `${API_ORIGIN}/api/lead`,
-      API_CONFIG_URL: `${API_ORIGIN}/api/config`,
-
-      // Значения по умолчанию (перезаписываются из .env через /api/config, если заданы)
       TELEGRAM_USERNAME: "R_o_man_tik",
       WHATSAPP_PHONE: "79042251714",
       PHONE_DISPLAY: "+7 (904) 225-17-14",
       PHONE_RAW: "+79042251714",
-
-      // Лимиты загрузки фото (синхронизированы с main.go)
-      MAX_PHOTOS: 10,
-      MAX_SINGLE_PHOTO_MB: 10,
-      MAX_TOTAL_UPLOAD_MB: 30
+      // Адрес Go-сервера, если index.html случайно открыт локально двойным кликом (file://)
+      LOCAL_FALLBACK_API: "http://localhost:8080"
     };
 
-    const MESSENGER_LABELS = {
-      phone: "Звонок / SMS",
-      telegram: "Telegram",
-      max: "MAX",
-      whatsapp: "WhatsApp"
-    };
-
-    const DELIVERY_HINTS = {
-      phone: "Заявка и фото отправляются оценщику прямо с сайта — он перезвонит вам в течение 5–10 минут.",
-      telegram: "Заявка и фото отправляются оценщику прямо с сайта — он свяжется с вами в Telegram по вашему номеру.",
-      max: "Заявка и фото отправляются оценщику прямо с сайта — он свяжется с вами в мессенджере MAX по указанному номеру.",
-      whatsapp: "Заявка и фото отправляются оценщику прямо с сайта — он напишет вам в WhatsApp по указанному номеру."
-    };
+    // Резервный подбор пути для фотографий офиса (image/ofice-1.jpg -> images/... -> office-1.jpg -> заглушка)
+    function handleOfficeImgError(imgEl, num) {
+      const step = Number(imgEl.dataset.fallbackStep || "0");
+      const fallbacks = [
+        `images/ofice-${num}.jpg`,
+        `image/office-${num}.jpg`,
+        `images/office-${num}.jpg`,
+        `office-${num}.jpg`,
+        `https://placehold.co/800x600/F3F1EC/5A5650?text=%D0%9E%D1%84%D0%B8%D1%81+${num}`
+      ];
+      if (step < fallbacks.length) {
+        imgEl.dataset.fallbackStep = String(step + 1);
+        imgEl.src = fallbacks[step];
+      } else {
+        imgEl.onerror = null;
+      }
+    }
 
     // Состояние формы
     const state = {
       files: [],
       category: "Живопись",
       messenger: "phone",
-      botUsername: ""
+      submitting: false
     };
 
     // Элементы DOM
@@ -854,7 +849,6 @@
     const addMoreBtn = document.getElementById("addMoreBtn");
     const phoneInput = document.getElementById("phoneInput");
     const phoneError = document.getElementById("phoneError");
-    const deliveryHint = document.getElementById("deliveryHint");
     const commentInput = document.getElementById("commentInput");
     const privacyConsent = document.getElementById("privacyConsent");
     const appraisalForm = document.getElementById("appraisalForm");
@@ -880,7 +874,15 @@
         .replace(/'/g, "&#39;");
     }
 
-    // 1. Синхронизация контактов из CONFIG и публичного эндпоинта /api/config
+    // Определяем базовый URL для API (пустой на http/https — запросы идут на тот же домен)
+    function getApiBaseUrl() {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        return "";
+      }
+      return CONFIG.LOCAL_FALLBACK_API;
+    }
+
+    // 1. Синхронизация всех контактных ссылок на странице
     function initStaticLinks() {
       const cleanTg = CONFIG.TELEGRAM_USERNAME.replace(/^@/, "").trim();
       const cleanWa = CONFIG.WHATSAPP_PHONE.replace(/\D/g, "");
@@ -900,30 +902,27 @@
       });
     }
 
+    // Подгружаем публичные контакты оценщика с Go-сервера (если заданы в .env)
     async function fetchPublicServerConfig() {
       try {
-        const res = await fetch(CONFIG.API_CONFIG_URL, { method: "GET" });
+        const res = await fetch(`${getApiBaseUrl()}/api/config`, { method: "GET" });
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
 
-        if (data.bot_username) {
-          state.botUsername = String(data.bot_username).replace(/^@/, "").trim();
-        }
-        if (data.phone_display) CONFIG.PHONE_DISPLAY = String(data.phone_display).trim();
-        if (data.phone_raw) CONFIG.PHONE_RAW = String(data.phone_raw).trim();
-        if (data.telegram) CONFIG.TELEGRAM_USERNAME = String(data.telegram).replace(/^@/, "").trim();
-        if (data.whatsapp) CONFIG.WHATSAPP_PHONE = String(data.whatsapp).replace(/\D/g, "");
-
+        if (data.phone_display) CONFIG.PHONE_DISPLAY = data.phone_display;
+        if (data.phone_raw) CONFIG.PHONE_RAW = data.phone_raw;
+        if (data.telegram) CONFIG.TELEGRAM_USERNAME = data.telegram;
+        if (data.whatsapp) CONFIG.WHATSAPP_PHONE = data.whatsapp;
         initStaticLinks();
-      } catch (_) {
-        // Если сервер недоступен в режиме предпросмотра — оставляем значения из CONFIG
+      } catch (_err) {
+        // Если страница открыта как статический предпросмотр — молча используем значения по умолчанию
       }
     }
 
-    // 2. Маска и обязательная валидация номера телефона
+    // 2. Маска и строгая проверка обязательного номера телефона
     function formatPhoneInput(value) {
-      let digits = String(value || "").replace(/\D/g, "");
+      let digits = value.replace(/\D/g, "");
       if (!digits) return "";
       if (digits[0] === "8") digits = "7" + digits.slice(1);
       if (digits[0] === "9") digits = "7" + digits;
@@ -939,6 +938,7 @@
     }
 
     function setPhoneFieldError(msg) {
+      if (!phoneInput || !phoneError) return;
       if (msg) {
         phoneInput.classList.add("input-error");
         phoneInput.setAttribute("aria-invalid", "true");
@@ -952,14 +952,14 @@
       }
     }
 
-    function validatePhoneField() {
+    function validatePhone() {
       const digits = phoneInput.value.replace(/\D/g, "");
-      if (digits.length === 0) {
-        setPhoneFieldError("Пожалуйста, введите номер телефона — без него оценщик не сможет связаться с вами.");
+      if (!digits.length) {
+        setPhoneFieldError("Пожалуйста, укажите номер телефона — без него эксперт не сможет сообщить оценку.");
         return false;
       }
       if (digits.length < 11) {
-        setPhoneFieldError("Введите номер телефона полностью (11 цифр, например +7 (999) 123-45-67).");
+        setPhoneFieldError("Введите номер полностью (11 цифр, например +7 (999) 123-45-67).");
         return false;
       }
       setPhoneFieldError("");
@@ -970,22 +970,21 @@
       const raw = e.target.value;
       if (raw.replace(/\D/g, "").length === 0) {
         e.target.value = "";
-        setPhoneFieldError("");
         return;
       }
       e.target.value = formatPhoneInput(raw);
-      if (e.target.value.replace(/\D/g, "").length === 11) {
+      if (e.target.value.replace(/\D/g, "").length >= 11) {
         setPhoneFieldError("");
       }
     });
 
     phoneInput.addEventListener("blur", () => {
-      if (phoneInput.value.trim() !== "") {
-        validatePhoneField();
+      if (phoneInput.value.trim()) {
+        validatePhone();
       }
     });
 
-    // 3. Работа с загрузкой и превью фотографий
+    // 3. Работа с загрузкой, сжатием и превью фотографий
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + " Б";
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " КБ";
@@ -997,38 +996,19 @@
       return /\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/i.test(file.name || "");
     }
 
-    function showStatus(htmlContent) {
-      statusBox.innerHTML = htmlContent;
-      statusBox.classList.remove("hidden");
-    }
-
     function addFiles(fileList) {
-      const incoming = Array.from(fileList || []).filter(isImageFile);
+      const incoming = Array.from(fileList).filter(isImageFile);
       if (!incoming.length) return;
 
-      const maxSingleBytes = CONFIG.MAX_SINGLE_PHOTO_MB * 1024 * 1024;
-      const availableSlots = Math.max(0, CONFIG.MAX_PHOTOS - state.files.length);
+      const availableSlots = Math.max(0, 10 - state.files.length);
       const accepted = incoming.slice(0, availableSlots);
 
-      let skippedLarge = 0;
       accepted.forEach((file) => {
-        if (file.size > maxSingleBytes) {
-          skippedLarge++;
-          return;
-        }
         state.files.push({
           file,
           url: URL.createObjectURL(file)
         });
       });
-
-      if (skippedLarge > 0) {
-        showStatus(`
-          <p class="text-xs text-burgundy font-medium">
-            Некоторые фото превышают лимит ${CONFIG.MAX_SINGLE_PHOTO_MB} МБ и не были добавлены.
-          </p>
-        `);
-      }
 
       renderPreviews();
     }
@@ -1041,9 +1021,9 @@
       renderPreviews();
     }
 
-    function clearFiles() {
+    function clearAllFiles() {
       state.files.forEach((item) => {
-        if (item && item.url) URL.revokeObjectURL(item.url);
+        if (item.url) URL.revokeObjectURL(item.url);
       });
       state.files = [];
       renderPreviews();
@@ -1057,12 +1037,12 @@
       }
 
       previewContainer.classList.remove("hidden");
-      fileCountLabel.textContent = `Выбрано фото: ${state.files.length} (макс. ${CONFIG.MAX_PHOTOS})`;
+      fileCountLabel.textContent = `Выбрано фото: ${state.files.length} (макс. 10)`;
 
       state.files.forEach((item, index) => {
         const card = document.createElement("div");
         card.className = "sharp relative border border-hairline bg-stonewarm overflow-hidden group";
-        const safeName = escapeHtml(item.file.name || `photo_${index + 1}.jpg`);
+        const safeName = escapeHtml(item.file.name);
 
         card.innerHTML = `
           <img src="${item.url}" alt="${safeName}" class="w-full h-20 object-cover block" />
@@ -1088,6 +1068,73 @@
       });
     }
 
+    // Аккуратное сжатие тяжёлых мобильных фото (сохраняя читаемость клейм и деталей)
+    function compressImageIfNeeded(file) {
+      return new Promise((resolve) => {
+        const maxBytes = 1.4 * 1024 * 1024;
+        const maxSide = 1800;
+
+        if (!file || file.size <= maxBytes) {
+          resolve(file);
+          return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              const ratio = Math.min(maxSide / width, maxSide / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              URL.revokeObjectURL(objectUrl);
+              resolve(file);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(
+              (blob) => {
+                URL.revokeObjectURL(objectUrl);
+                if (!blob || blob.size >= file.size) {
+                  resolve(file);
+                  return;
+                }
+                const baseName = (file.name || "photo").replace(/\.[^.]+$/, "");
+                const compressed = new File([blob], `${baseName}.jpg`, {
+                  type: "image/jpeg",
+                  lastModified: Date.now()
+                });
+                resolve(compressed);
+              },
+              "image/jpeg",
+              0.84
+            );
+          } catch (_err) {
+            URL.revokeObjectURL(objectUrl);
+            resolve(file);
+          }
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+        };
+
+        img.src = objectUrl;
+      });
+    }
+
+    // Клики и Drag-and-Drop по зоне загрузки фото
     dropzone.addEventListener("click", () => photoInput.click());
     dropzone.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -1137,258 +1184,219 @@
     document.querySelectorAll("[data-select-category]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setCategory(btn.dataset.selectCategory);
-        document.getElementById("appraisal").scrollIntoView({ behavior: "smooth" });
+        const targetSection = document.getElementById("appraisal");
+        if (targetSection) {
+          targetSection.scrollIntoView({ behavior: "smooth" });
+        }
         dropzone.classList.remove("dropzone-highlight");
         void dropzone.offsetWidth;
         dropzone.classList.add("dropzone-highlight");
       });
     });
 
-    // 5. Выбор удобного способа связи
+    // 5. Выбор предпочтительного способа ответа
     document.querySelectorAll(".msg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.messenger = btn.dataset.messenger;
         document.querySelectorAll(".msg-btn").forEach((b) => {
           b.setAttribute("aria-pressed", b === btn ? "true" : "false");
         });
-        if (deliveryHint && DELIVERY_HINTS[state.messenger]) {
-          deliveryHint.textContent = DELIVERY_HINTS[state.messenger];
-        }
       });
     });
 
-    // 6. Мягкое сжатие крупных фото с камеры телефона (до 1920px JPEG) перед отправкой
-    async function preparePhotoForUpload(file) {
-      const shouldOptimize = file.size > 1.8 * 1024 * 1024 || /^image\/(png|webp|bmp)$/i.test(file.type);
-      if (!shouldOptimize) return file;
-
-      try {
-        const bitmap = await new Promise((resolve, reject) => {
-          const img = new Image();
-          const url = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(url);
-            resolve(img);
-          };
-          img.onerror = (err) => {
-            URL.revokeObjectURL(url);
-            reject(err);
-          };
-          img.src = url;
-        });
-
-        const maxSide = 1920;
-        let w = bitmap.naturalWidth;
-        let h = bitmap.naturalHeight;
-        if (!w || !h) return file;
-
-        if (w > maxSide || h > maxSide) {
-          const scale = Math.min(maxSide / w, maxSide / h);
-          w = Math.round(w * scale);
-          h = Math.round(h * scale);
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return file;
-
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(bitmap, 0, 0, w, h);
-
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
-        if (!blob || blob.size >= file.size) return file;
-
-        const safeBase = (file.name || "photo").replace(/\.[^.]+$/, "");
-        return new File([blob], `${safeBase}.jpg`, { type: "image/jpeg" });
-      } catch (_) {
-        return file;
+    function getMessengerHumanName(code) {
+      switch (code) {
+        case "telegram": return "Telegram";
+        case "whatsapp": return "WhatsApp";
+        case "max": return "MAX";
+        default: return "звонку или SMS";
       }
     }
 
-    // 7. Отправка заявки и фото напрямую оценщику через Go-сервер (/api/lead), БЕЗ переадресации
+    function showStatus(htmlContent, isError = false) {
+      statusBox.innerHTML = htmlContent;
+      statusBox.classList.remove("hidden", "border-bronze/50", "border-burgundy/60");
+      statusBox.classList.add(isError ? "border-burgundy/60" : "border-bronze/50");
+    }
+
+    // 6. Отправка заявки и фотографий напрямую на Go-сервер (/api/lead) — БЕЗ редиректа в личку
     appraisalForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (state.submitting) return;
 
-      if (!validatePhoneField()) {
-        showStatus(`
-          <p class="font-medium text-burgundy">Укажите номер телефона для связи</p>
-          <p class="text-xs text-charcoal">Без номера оценщик не сможет сообщить вам цену выкупа. Формат: +7 (999) 000-00-00.</p>
-        `);
+      // Проверка обязательного телефона
+      if (!validatePhone()) {
         phoneInput.focus();
+        showStatus(`
+          <p class="font-medium text-burgundy">Укажите номер телефона</p>
+          <p class="text-xs text-charcoal">Номер обязателен, чтобы эксперт мог связаться с вами и назвать сумму выкупа.</p>
+        `, true);
         return;
       }
 
+      // Проверка согласия 152-ФЗ
       if (!privacyConsent.checked) {
         showStatus(`
           <p class="font-medium text-burgundy">Подтвердите согласие на обработку данных</p>
-          <p class="text-xs text-charcoal">Поставьте галочку над кнопкой «Отправить на оценку», чтобы продолжить.</p>
-        `);
+          <p class="text-xs text-charcoal">Поставьте галочку над кнопкой «Отправить фото эксперту», чтобы продолжить.</p>
+        `, true);
         privacyConsent.focus();
         return;
       }
 
-      const photosCount = state.files.length;
-      const selectedMessenger = state.messenger;
-      const messengerLabel = MESSENGER_LABELS[selectedMessenger] || "Звонок / SMS";
-      const phoneFormatted = formatPhoneInput(phoneInput.value);
-      phoneInput.value = phoneFormatted;
-
+      state.submitting = true;
       submitBtn.disabled = true;
-      submitBtn.textContent = photosCount > 0
-        ? `Отправляем заявку и фото (${photosCount} шт.)...`
-        : "Отправляем заявку...";
+      const sentPhotosCount = state.files.length;
+      submitBtn.textContent = sentPhotosCount > 0 ? "Загружаем фото эксперту..." : "Отправляем заявку...";
+      showStatus(`<p class="text-xs text-charcoal">Передаём заявку и фотографии оценщику, пожалуйста подождите...</p>`);
 
-      showStatus(`
-        <p class="text-xs text-charcoal">Передаём заявку и фотографии напрямую оценщику, пожалуйста подождите...</p>
-      `);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
 
       try {
         const formData = new FormData();
+        formData.append("phone", phoneInput.value.trim());
         formData.append("category", state.category);
-        formData.append("phone", phoneFormatted);
+        formData.append("messenger", state.messenger);
         formData.append("comment", commentInput.value.trim());
-        formData.append("messenger", selectedMessenger);
 
         for (const item of state.files) {
-          const prepared = await preparePhotoForUpload(item.file);
+          const prepared = await compressImageIfNeeded(item.file);
           formData.append("photos", prepared, prepared.name || "photo.jpg");
         }
 
-        const response = await fetch(CONFIG.API_LEAD_URL, {
+        const res = await fetch(`${getApiBaseUrl()}/api/lead`, {
           method: "POST",
-          body: formData
+          body: formData,
+          signal: controller.signal
         });
 
         let data = {};
         try {
-          data = await response.json();
-        } catch (_) {
+          data = await res.json();
+        } catch (_parseErr) {
           data = {};
         }
 
-        if (!response.ok || !data.ok) {
-          throw new Error(data.error || `Ошибка сервера (${response.status})`);
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Ошибка сервера (${res.status}). Проверьте, запущен ли сервер.`);
         }
 
         const leadId = escapeHtml(data.lead_id || "");
-        const botStartUrl = data.bot_start_url ? String(data.bot_start_url) : "";
+        const contactWay = escapeHtml(getMessengerHumanName(state.messenger));
+        const safePhone = escapeHtml(phoneInput.value.trim());
 
-        let optionalBotLinkHtml = "";
-        if (selectedMessenger === "telegram" && botStartUrl) {
-          optionalBotLinkHtml = `
-            <div class="pt-1">
-              <a href="${escapeHtml(botStartUrl)}" target="_blank" rel="noopener noreferrer"
-                 class="sharp inline-flex items-center gap-2 border border-graphite text-graphite hover:bg-graphite hover:text-ivory text-xs font-medium px-4 py-2 transition-colors">
-                Открыть диалог с ботом оценщика (по желанию) &rarr;
-              </a>
-            </div>
-          `;
-        }
+        // Опциональная кнопка перехода в бота (только если клиент сам выбрал Telegram)
+        const optionalBotLink = (state.messenger === "telegram" && data.bot_start_url)
+          ? `<div class="pt-1">
+               <a href="${escapeHtml(data.bot_start_url)}" target="_blank" rel="noopener noreferrer"
+                  class="sharp inline-block bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
+                 Открыть чат с ботом оценки (по желанию) &rarr;
+               </a>
+             </div>`
+          : "";
 
         showStatus(`
-          <div class="flex items-start gap-2.5">
-            <span class="mt-1 w-2 h-2 rounded-full bg-emerald-700 shrink-0" aria-hidden="true"></span>
-            <div class="space-y-2">
-              <p class="font-medium text-graphite">
-                Заявка${leadId ? ` #${leadId}` : ""} успешно отправлена оценщику!
-              </p>
-              <p class="text-xs text-charcoal leading-relaxed">
-                ${photosCount > 0 ? `Передано фотографий: ${photosCount} шт. ` : ""}Оценщик изучит снимки и свяжется с вами в течение 5–10 минут.<br />
-                Телефон: <span class="text-graphite font-medium">${escapeHtml(phoneFormatted)}</span> &bull; Удобный способ: <span class="text-graphite font-medium">${escapeHtml(messengerLabel)}</span>.
-              </p>
-              ${optionalBotLinkHtml}
-            </div>
-          </div>
+          <p class="font-medium text-graphite">
+            Заявка ${leadId ? `#${leadId} ` : ""}успешно отправлена эксперту!
+          </p>
+          <p class="text-xs text-charcoal leading-relaxed">
+            ${sentPhotosCount > 0 ? `Передано фотографий: ${sentPhotosCount} шт. ` : ""}
+            Эксперт изучит ваш запрос и свяжется с вами по номеру <strong>${safePhone}</strong> (${contactWay}) в течение 5–10 минут.
+          </p>
+          ${optionalBotLink}
         `);
 
-        clearFiles();
+        // Очищаем прикреплённые фото и комментарий после успешной отправки
+        clearAllFiles();
         commentInput.value = "";
       } catch (err) {
-        const isNetworkFail = err instanceof TypeError;
-        const errMessage = isNetworkFail
-          ? "Нет связи с сервером приёма заявок (убедитесь, что запущен Go-сервер: go run main.go и сайт открыт по http://localhost:8080)."
-          : (err && err.message ? err.message : "Не удалось отправить заявку через сайт.");
+        const isAbort = err && err.name === "AbortError";
+        const errMessage = isAbort
+          ? "Превышено время ожидания ответа сервера. Проверьте интернет-соединение и попробуйте ещё раз."
+          : (err && err.message ? err.message : "Не удалось связаться с сервером отправки заявок.");
 
         showStatus(`
-          <p class="font-medium text-burgundy">Не удалось отправить заявку на сервер</p>
+          <p class="font-medium text-burgundy">Не удалось отправить заявку автоматически</p>
+          <p class="text-xs text-charcoal leading-relaxed">${escapeHtml(errMessage)}</p>
           <p class="text-xs text-charcoal leading-relaxed">
-            ${escapeHtml(errMessage)}
-          </p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <a href="tel:${escapeHtml(CONFIG.PHONE_RAW)}"
-               class="sharp bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-medium px-3.5 py-2 transition-colors">
-              Позвонить оценщику: ${escapeHtml(CONFIG.PHONE_DISPLAY)}
+            Вы можете позвонить напрямую эксперту:
+            <a href="tel:${escapeHtml(CONFIG.PHONE_RAW)}" class="underline font-medium text-graphite hover:text-burgundy">
+              ${escapeHtml(CONFIG.PHONE_DISPLAY)}
             </a>
-          </div>
-        `);
+          </p>
+        `, true);
       } finally {
+        clearTimeout(timeoutId);
+        state.submitting = false;
         submitBtn.disabled = false;
-        submitBtn.textContent = "Отправить на оценку";
+        submitBtn.textContent = "Отправить фото эксперту";
       }
     });
 
-    // 8. Модальное окно «Политика конфиденциальности» и просмотр фото кабинета (Lightbox)
+    // 7. Модальные окна: «Политика конфиденциальности» и просмотр фото офиса (Lightbox)
     function openPrivacy() {
+      if (!privacyModal) return;
       privacyModal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
     }
 
     function closePrivacy() {
+      if (!privacyModal) return;
       privacyModal.classList.add("hidden");
       document.body.style.overflow = "";
     }
 
-    function openLightbox(src, fallback, caption) {
-      lightboxImg.dataset.fb = "";
+    function openLightbox(src, caption) {
+      if (!photoLightbox || !lightboxImg) return;
+      lightboxImg.dataset.fallbackStep = "0";
       lightboxImg.onerror = () => {
-        if (!lightboxImg.dataset.fb && fallback) {
-          lightboxImg.dataset.fb = "1";
-          lightboxImg.src = fallback;
-        }
+        const num = src.includes("2") ? 2 : 1;
+        handleOfficeImgError(lightboxImg, num);
       };
       lightboxImg.src = src;
-      lightboxImg.alt = caption || "Фотография антикварного кабинета";
-      lightboxCaption.textContent = caption || "";
+      lightboxImg.alt = caption || "Фотография офиса";
+      if (lightboxCaption) {
+        lightboxCaption.textContent = caption || "";
+      }
       photoLightbox.classList.remove("hidden");
       document.body.style.overflow = "hidden";
     }
 
     function closeLightbox() {
+      if (!photoLightbox) return;
       photoLightbox.classList.add("hidden");
-      lightboxImg.src = "";
+      if (lightboxImg) lightboxImg.src = "";
       document.body.style.overflow = "";
     }
 
     document.querySelectorAll("[data-open-privacy]").forEach((btn) => {
       btn.addEventListener("click", openPrivacy);
     });
-    closePrivacyBtn.addEventListener("click", closePrivacy);
-    acceptPrivacyBtn.addEventListener("click", closePrivacy);
-    privacyModal.addEventListener("click", (e) => {
-      if (e.target === privacyModal) closePrivacy();
-    });
+    if (closePrivacyBtn) closePrivacyBtn.addEventListener("click", closePrivacy);
+    if (acceptPrivacyBtn) acceptPrivacyBtn.addEventListener("click", closePrivacy);
+    if (privacyModal) {
+      privacyModal.addEventListener("click", (e) => {
+        if (e.target === privacyModal) closePrivacy();
+      });
+    }
 
     document.querySelectorAll("[data-lightbox-src]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openLightbox(
-          btn.dataset.lightboxSrc,
-          btn.dataset.lightboxFallback,
-          btn.dataset.lightboxCaption
-        );
+        openLightbox(btn.dataset.lightboxSrc, btn.dataset.lightboxCaption);
       });
     });
-    closeLightboxBtn.addEventListener("click", closeLightbox);
-    photoLightbox.addEventListener("click", (e) => {
-      if (e.target === photoLightbox) closeLightbox();
-    });
+    if (closeLightboxBtn) closeLightboxBtn.addEventListener("click", closeLightbox);
+    if (photoLightbox) {
+      photoLightbox.addEventListener("click", (e) => {
+        if (e.target === photoLightbox) closeLightbox();
+      });
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (!privacyModal.classList.contains("hidden")) closePrivacy();
-        if (!photoLightbox.classList.contains("hidden")) closeLightbox();
+        if (privacyModal && !privacyModal.classList.contains("hidden")) closePrivacy();
+        if (photoLightbox && !photoLightbox.classList.contains("hidden")) closeLightbox();
       }
     });
 
