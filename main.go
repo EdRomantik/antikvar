@@ -12,6 +12,7 @@ import (
 	"log"
 	"mime/multipart"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"strconv"
@@ -29,12 +30,15 @@ import (
 // =============================================================================
 
 type Config struct {
-	ServerAddr       string // Адрес HTTP-сервера (например, ":8080")
-	TelegramBotToken string // Токен бота от @BotFather
-	AdminChatID      int64  // Telegram Chat ID дяди (или твой для тестов)
-	StateFile        string // Файл для сохранения связок чатов между перезапусками
+	ServerAddr          string // Адрес HTTP-сервера (например, ":8080")
+	TelegramBotToken    string // Токен бота от @BotFather
+	TelegramBotUsername string // Резервный @username бота (без @), если getMe временно недоступен
+	TelegramProxyURL    string // Прокси для доступа к Telegram API (http://... или socks5://...)
+	TelegramAPIBaseURL  string // Кастомный адрес API (по умолчанию https://api.telegram.org)
+	AdminChatID         int64  // Telegram Chat ID эксперта (дяди)
+	StateFile           string // Файл для сохранения заявок и связок чатов между перезапусками
 
-	// Задел на будущее для единой архитектуры мессенджеров
+	// Задел на будущее для единой архитектуры мессенджеров (доставка заявок эксперту в VK / MAX)
 	VKToken  string
 	MaxToken string
 }
@@ -44,10 +48,14 @@ type Config struct {
 func loadDotEnv(filename string) {
 	raw, err := os.ReadFile(filename)
 	if err != nil {
-		return // На хостинге файла .env нет — это нормально
+		log.Printf("[config] файл %s не найден (используются переменные окружения системы)", filename)
+		return
 	}
 
-	for _, line := range strings.Split(string(raw), "\n") {
+	// Убираем скрытый UTF-8 BOM, который часто добавляют Блокнот и PowerShell в Windows
+	content := strings.TrimPrefix(string(raw), "\ufeff")
+
+	for _, line := range strings.Split(content, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
@@ -64,11 +72,11 @@ func loadDotEnv(filename string) {
 			val = val[1 : len(val)-1]
 		}
 
-		// Не перезаписываем переменные, уже заданные системой/хостингом
 		if key != "" && os.Getenv(key) == "" {
 			_ = os.Setenv(key, val)
 		}
 	}
+	log.Printf("[config] локальный файл %s загружен", filename)
 }
 
 func loadConfig() Config {
@@ -78,7 +86,6 @@ func loadConfig() Config {
 
 	addr := strings.TrimSpace(os.Getenv("SERVER_ADDR"))
 	if addr == "" {
-		// Поддержка переменной PORT, которую автоматически задают облачные хостинги
 		if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
 			addr = ":" + port
 		} else {
@@ -91,13 +98,21 @@ func loadConfig() Config {
 		stateFile = "bot_state.json"
 	}
 
+	apiBase := strings.TrimRight(strings.TrimSpace(os.Getenv("TELEGRAM_API_BASE_URL")), "/")
+	if apiBase == "" {
+		apiBase = "https://api.telegram.org"
+	}
+
 	return Config{
-		ServerAddr:       addr,
-		TelegramBotToken: strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
-		AdminChatID:      adminID,
-		StateFile:        stateFile,
-		VKToken:          strings.TrimSpace(os.Getenv("VK_TOKEN")),
-		MaxToken:         strings.TrimSpace(os.Getenv("MAX_TOKEN")),
+		ServerAddr:          addr,
+		TelegramBotToken:    strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
+		TelegramBotUsername: strings.TrimPrefix(strings.TrimSpace(os.Getenv("TELEGRAM_BOT_USERNAME")), "@"),
+		TelegramProxyURL:    strings.TrimSpace(os.Getenv("TELEGRAM_PROXY_URL")),
+		TelegramAPIBaseURL:  apiBase,
+		AdminChatID:         adminID,
+		StateFile:           stateFile,
+		VKToken:             strings.TrimSpace(os.Getenv("VK_TOKEN")),
+		MaxToken:            strings.TrimSpace(os.Getenv("MAX_TOKEN")),
 	}
 }
 
@@ -119,13 +134,14 @@ type Lead struct {
 	Comment         string    `json:"comment"`
 	Messenger       string    `json:"messenger"`
 	PhotosCount     int       `json:"photos_count"`
+	Delivered       bool      `json:"delivered"`
 	ClientChatID    int64     `json:"client_chat_id,omitempty"`
 	AdminMessageIDs []int64   `json:"admin_message_ids,omitempty"`
 	CreatedAt       time.Time `json:"created_at"`
 }
 
 // MessengerProvider — общий интерфейс для всех ботов (Telegram, VK, MAX).
-// Позволяет добавлять новые мессенджеры без переписывания HTTP-сервера и бизнес-логики.
+// Позволяет добавлять новые мессенджеры доставки без переписывания HTTP-сервера.
 type MessengerProvider interface {
 	Name() string
 	IsEnabled() bool
@@ -168,9 +184,7 @@ func (h *MessengerHub) StartAll(ctx context.Context) {
 }
 
 // =============================================================================
-// 3. ПОТОКОБЕЗОПАСНОЕ ХРАНИЛИЩЕ СВЯЗОК (КЛИЕНТ <-> СООБЩЕНИЯ У ДЯДИ)
-// Сохраняет состояние в JSON, чтобы после перезапуска сервера дядя всё ещё
-// мог нажать Reply на старую заявку и ответ дошёл нужному клиенту.
+// 3. ПОТОКОБЕЗОПАСНОЕ ХРАНИЛИЩЕ ЗАЯВОК И СВЯЗОК (КЛИЕНТ <-> СООБЩЕНИЯ ЭКСПЕРТА)
 // =============================================================================
 
 type StoreData struct {
@@ -202,7 +216,7 @@ func NewStore(filePath string) *Store {
 
 func (s *Store) loadFromDisk() {
 	raw, err := os.ReadFile(s.filePath)
-	if err != nil {
+	if err != nil || len(bytes.TrimSpace(raw)) == 0 {
 		return
 	}
 	var loaded StoreData
@@ -258,8 +272,6 @@ func (s *Store) BindLeadToClient(leadID string, clientChatID int64) (*Lead, bool
 	lead.ClientChatID = clientChatID
 	s.data.ClientLastLead[clientChatID] = leadID
 
-	// Привязываем все ранее отправленные дяде фото/сообщения по этой заявке к clientChatID,
-	// чтобы дядя мог ответить Reply прямо на фотографию с сайта!
 	for _, msgID := range lead.AdminMessageIDs {
 		s.data.AdminMsgToClient[msgID] = clientChatID
 	}
@@ -296,41 +308,155 @@ func (s *Store) GetClientLastLead(clientChatID int64) string {
 }
 
 // =============================================================================
-// 4. РЕАЛИЗАЦИЯ TELEGRAM-БОТА (ПЕРЕСЫЛКА НА ДЯДЮ И ОТВЕТЫ ОТ ЛИЦА БОТА)
+// 4. ВАЛИДАЦИЯ ТЕЛЕФОНА И ФОРМАТИРОВАНИЕ ПОЛЕЙ ЗАЯВКИ
+// =============================================================================
+
+// normalizeAndValidatePhone проверяет обязательность и корректность номера телефона.
+// Приводит российские номера (10–11 цифр) к единому формату +7 (XXX) XXX-XX-XX.
+func normalizeAndValidatePhone(raw string) (string, error) {
+	var digitsBuilder strings.Builder
+	for _, r := range raw {
+		if r >= '0' && r <= '9' {
+			digitsBuilder.WriteRune(r)
+		}
+	}
+	digits := digitsBuilder.String()
+
+	if digits == "" {
+		return "", errors.New("укажите номер телефона для связи")
+	}
+
+	// Российские номера: 8XXXXXXXXXX -> 7XXXXXXXXXX, 9XXXXXXXXX -> 79XXXXXXXXX
+	if len(digits) == 11 && digits[0] == '8' {
+		digits = "7" + digits[1:]
+	} else if len(digits) == 10 && digits[0] == '9' {
+		digits = "7" + digits
+	}
+
+	if len(digits) == 11 && digits[0] == '7' {
+		return fmt.Sprintf("+7 (%s) %s-%s-%s", digits[1:4], digits[4:7], digits[7:9], digits[9:11]), nil
+	}
+
+	// Разрешаем международные номера (от 10 до 15 цифр), если клиент пишет не с РФ-симки
+	if len(digits) >= 10 && len(digits) <= 15 {
+		return "+" + digits, nil
+	}
+
+	return "", errors.New("введите корректный номер телефона (например, +7 (999) 000-00-00)")
+}
+
+func normalizeMessengerCode(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "telegram", "tg":
+		return "telegram"
+	case "whatsapp", "wa":
+		return "whatsapp"
+	case "max":
+		return "max"
+	case "phone", "call", "site", "":
+		return "phone"
+	default:
+		return "phone"
+	}
+}
+
+func formatMessengerLabel(code string) string {
+	switch code {
+	case "telegram":
+		return "Telegram"
+	case "whatsapp":
+		return "WhatsApp"
+	case "max":
+		return "MAX"
+	default:
+		return "Звонок / SMS (заявка с сайта)"
+	}
+}
+
+// truncateRunes безопасно обрезает текст по количеству символов (лимит caption в Telegram = 1024).
+func truncateRunes(s string, maxRunes int) string {
+	runes := []rune(s)
+	if len(runes) <= maxRunes {
+		return s
+	}
+	if maxRunes <= 1 {
+		return string(runes[:maxRunes])
+	}
+	return string(runes[:maxRunes-1]) + "…"
+}
+
+// =============================================================================
+// 5. РЕАЛИЗАЦИЯ TELEGRAM-БОТА (ДОСТАВКА ЗАЯВОК ЭКСПЕРТУ И ОТВЕТЫ ОТ ЛИЦА БОТА)
 // =============================================================================
 
 type TelegramProvider struct {
 	token       string
+	apiBaseURL  string
 	adminChatID int64
+	mu          sync.RWMutex
 	botUsername string
 	store       *Store
 	httpClient  *http.Client
 }
 
-func NewTelegramProvider(token string, adminChatID int64, store *Store) *TelegramProvider {
+func NewTelegramProvider(cfg Config, store *Store) *TelegramProvider {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.Proxy = http.ProxyFromEnvironment
+
+	if cfg.TelegramProxyURL != "" {
+		if parsed, err := url.Parse(cfg.TelegramProxyURL); err != nil {
+			log.Printf("[telegram] некорректный TELEGRAM_PROXY_URL: %v", err)
+		} else {
+			transport.Proxy = http.ProxyURL(parsed)
+			log.Printf("[telegram] используется прокси: %s://%s", parsed.Scheme, parsed.Host)
+		}
+	}
+
 	return &TelegramProvider{
-		token:       token,
-		adminChatID: adminChatID,
+		token:       cfg.TelegramBotToken,
+		apiBaseURL:  cfg.TelegramAPIBaseURL,
+		adminChatID: cfg.AdminChatID,
+		botUsername: cfg.TelegramBotUsername,
 		store:       store,
-		httpClient:  &http.Client{Timeout: 40 * time.Second},
+		httpClient: &http.Client{
+			Timeout:   40 * time.Second,
+			Transport: transport,
+		},
 	}
 }
 
 func (t *TelegramProvider) Name() string    { return "telegram" }
 func (t *TelegramProvider) IsEnabled() bool { return t.token != "" }
 
+func (t *TelegramProvider) BotUsername() string {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.botUsername
+}
+
 func (t *TelegramProvider) BotStartURL(leadID string) string {
-	if t.botUsername == "" {
+	username := t.BotUsername()
+	if username == "" {
 		return ""
 	}
 	if leadID != "" {
-		return fmt.Sprintf("https://t.me/%s?start=lead_%s", t.botUsername, leadID)
+		return fmt.Sprintf("https://t.me/%s?start=lead_%s", username, leadID)
 	}
-	return fmt.Sprintf("https://t.me/%s?start=site", t.botUsername)
+	return fmt.Sprintf("https://t.me/%s?start=site", username)
 }
 
 func (t *TelegramProvider) apiURL(method string) string {
-	return fmt.Sprintf("https://api.telegram.org/bot%s/%s", t.token, method)
+	return fmt.Sprintf("%s/bot%s/%s", t.apiBaseURL, t.token, method)
+}
+
+func (t *TelegramProvider) sanitizeErr(err error) string {
+	if err == nil {
+		return ""
+	}
+	if t.token == "" {
+		return err.Error()
+	}
+	return strings.ReplaceAll(err.Error(), t.token, "***")
 }
 
 // Структуры Telegram Bot API
@@ -365,7 +491,6 @@ type tgUpdate struct {
 	Message  *tgMessage `json:"message"`
 }
 
-// InitMe получает @username бота при старте, чтобы автоматически строить ссылки ?start=lead_...
 func (t *TelegramProvider) InitMe(ctx context.Context) error {
 	if !t.IsEnabled() {
 		return nil
@@ -392,8 +517,10 @@ func (t *TelegramProvider) InitMe(ctx context.Context) error {
 	if err := json.Unmarshal(tgResp.Result, &me); err != nil {
 		return err
 	}
+	t.mu.Lock()
 	t.botUsername = me.Username
-	log.Printf("[telegram] бот авторизован: @%s", t.botUsername)
+	t.mu.Unlock()
+	log.Printf("[telegram] бот авторизован: @%s", me.Username)
 	return nil
 }
 
@@ -439,8 +566,6 @@ func (t *TelegramProvider) sendMessage(ctx context.Context, chatID int64, text s
 	return msg.MessageID, nil
 }
 
-// copyMessage отправляет копию любого сообщения (текст, фото, голосовое, файл)
-// СТРОГО ОТ ЛИЦА БОТА (без плашки «Переслано от ...»).
 func (t *TelegramProvider) copyMessage(ctx context.Context, toChatID, fromChatID, messageID int64) (int64, error) {
 	res, err := t.callJSON(ctx, "copyMessage", map[string]any{
 		"chat_id":      toChatID,
@@ -459,51 +584,61 @@ func (t *TelegramProvider) copyMessage(ctx context.Context, toChatID, fromChatID
 	return out.MessageID, nil
 }
 
-// SendLeadToAdmin отправляет новую заявку и фото с сайта напрямую дяде в Telegram.
+// SendLeadToAdmin отправляет новую заявку и фото с сайта напрямую эксперту в Telegram.
 func (t *TelegramProvider) SendLeadToAdmin(ctx context.Context, lead *Lead, photos []UploadedPhoto) ([]int64, error) {
 	if !t.IsEnabled() || t.adminChatID == 0 {
 		return nil, errors.New("TELEGRAM_BOT_TOKEN или ADMIN_CHAT_ID не настроены")
 	}
 
-	phoneText := lead.Phone
-	if phoneText == "" {
-		phoneText = "не указан"
-	}
 	commentText := lead.Comment
 	if commentText == "" {
 		commentText = "—"
+	}
+
+	messengerLabel := formatMessengerLabel(lead.Messenger)
+
+	footerHint := "📞 Свяжитесь с клиентом по указанному телефону удобным для него способом."
+	if lead.Messenger == "telegram" {
+		footerHint = "ℹ️ Свяжитесь с клиентом по номеру выше, либо ответьте через Reply на это сообщение, если клиент откроет чат в боте."
 	}
 
 	caption := fmt.Sprintf(
 		"🖼 Новая заявка с сайта #%s\n"+
 			"Категория: %s\n"+
 			"Телефон: %s\n"+
-			"Комментарий: %s\n"+
-			"Выбранный мессенджер: %s\n\n"+
-			"ℹ️ Когда клиент нажмёт «Старт» в боте, вы сможете нажать «Ответить» (Reply) прямо на это сообщение.",
-		lead.ID, lead.Category, phoneText, commentText, lead.Messenger,
+			"Удобный способ связи: %s\n"+
+			"Фотографий: %d шт.\n"+
+			"Комментарий: %s\n\n%s",
+		lead.ID, lead.Category, lead.Phone, messengerLabel, len(photos), commentText, footerHint,
 	)
 
 	// Вариант 1: без фотографий
 	if len(photos) == 0 {
-		msgID, err := t.sendMessage(ctx, t.adminChatID, caption)
+		msgID, err := t.sendMessage(ctx, t.adminChatID, truncateRunes(caption, 4000))
 		if err != nil {
-			return nil, err
+			return nil, errors.New(t.sanitizeErr(err))
 		}
 		return []int64{msgID}, nil
 	}
 
+	// Для фото/альбомов Telegram строго ограничивает caption в 1024 символа
+	safeCaption := truncateRunes(caption, 1000)
+
 	// Вариант 2: одно фото
 	if len(photos) == 1 {
-		msgID, err := t.sendSinglePhoto(ctx, t.adminChatID, photos[0], caption)
+		msgID, err := t.sendSinglePhoto(ctx, t.adminChatID, photos[0], safeCaption)
 		if err != nil {
-			return nil, err
+			return nil, errors.New(t.sanitizeErr(err))
 		}
 		return []int64{msgID}, nil
 	}
 
 	// Вариант 3: альбом из нескольких фото (sendMediaGroup, макс. 10)
-	return t.sendMediaGroup(ctx, t.adminChatID, photos, caption)
+	ids, err := t.sendMediaGroup(ctx, t.adminChatID, photos, safeCaption)
+	if err != nil {
+		return nil, errors.New(t.sanitizeErr(err))
+	}
+	return ids, nil
 }
 
 func (t *TelegramProvider) sendSinglePhoto(ctx context.Context, chatID int64, photo UploadedPhoto, caption string) (int64, error) {
@@ -625,10 +760,22 @@ func (t *TelegramProvider) sendMediaGroup(ctx context.Context, chatID int64, pho
 	return ids, nil
 }
 
-// Start запускает Long Polling для приёма сообщений от клиентов и ответов дяди.
+// Start запускает Long Polling для приёма сообщений от клиентов и ответов эксперта.
 func (t *TelegramProvider) Start(ctx context.Context) error {
-	if err := t.InitMe(ctx); err != nil {
-		return err
+	for t.BotUsername() == "" {
+		if err := t.InitMe(ctx); err != nil {
+			if errors.Is(err, context.Canceled) {
+				return ctx.Err()
+			}
+			log.Printf("[telegram] нет связи с Telegram API (%s), повтор через 5 сек...", t.sanitizeErr(err))
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(5 * time.Second):
+			}
+			continue
+		}
+		break
 	}
 	log.Printf("[telegram] Long Polling запущен (ADMIN_CHAT_ID=%d)", t.adminChatID)
 
@@ -645,7 +792,7 @@ func (t *TelegramProvider) Start(ctx context.Context) error {
 			if errors.Is(err, context.Canceled) {
 				return ctx.Err()
 			}
-			log.Printf("[telegram] ошибка getUpdates: %v (повтор через 3 сек)", err)
+			log.Printf("[telegram] ошибка getUpdates: %s (повтор через 3 сек)", t.sanitizeErr(err))
 			time.Sleep(3 * time.Second)
 			continue
 		}
@@ -692,19 +839,16 @@ func formatUserLabel(u *tgUser) string {
 }
 
 func (t *TelegramProvider) handleMessage(ctx context.Context, msg *tgMessage) {
-	// Служебная команда /id — помогает быстро узнать Chat ID дяди при первичной настройке
 	if strings.TrimSpace(msg.Text) == "/id" {
 		_, _ = t.sendMessage(ctx, msg.Chat.ID, fmt.Sprintf("Ваш Chat ID: %d", msg.Chat.ID))
 		return
 	}
 
-	// Ветка 1: Пишет ДЯДЯ (Администратор)
 	if t.adminChatID != 0 && msg.Chat.ID == t.adminChatID {
 		t.handleAdminMessage(ctx, msg)
 		return
 	}
 
-	// Ветка 2: Пишет КЛИЕНТ
 	t.handleClientMessage(ctx, msg)
 }
 
@@ -712,12 +856,11 @@ func (t *TelegramProvider) handleAdminMessage(ctx context.Context, msg *tgMessag
 	if strings.HasPrefix(strings.TrimSpace(msg.Text), "/start") {
 		_, _ = t.sendMessage(ctx, t.adminChatID,
 			"Вы авторизованы как эксперт (администратор).\n\n"+
-				"Сюда будут приходить все заявки с сайта и сообщения клиентов.\n"+
-				"Чтобы ответить клиенту от лица бота — просто нажмите «Ответить» (Reply) на его сообщение или фото заявки.")
+				"Сюда будут приходить все заявки с сайта с обязательным номером телефона и фотографиями.\n"+
+				"Если клиент дополнительно открыл чат в боте — просто нажмите «Ответить» (Reply) на его сообщение или заявку.")
 		return
 	}
 
-	// Чтобы дядя мог общаться с десятками клиентов параллельно, он отвечает через Reply
 	if msg.ReplyToMessage == nil {
 		_, _ = t.sendMessage(ctx, t.adminChatID,
 			"ℹ️ Чтобы отправить ответ клиенту от лица бота, нажмите «Ответить» (Reply) на конкретное сообщение или заявку клиента.")
@@ -728,7 +871,7 @@ func (t *TelegramProvider) handleAdminMessage(ctx context.Context, msg *tgMessag
 	if !found {
 		if leadID != "" {
 			_, _ = t.sendMessage(ctx, t.adminChatID,
-				fmt.Sprintf("⚠️ Клиент по заявке #%s ещё не нажал «Старт» в боте. Позвоните ему по телефону из заявки или дождитесь его сообщения.", leadID))
+				fmt.Sprintf("⚠️ Клиент по заявке #%s не открывал чат в боте — свяжитесь с ним напрямую по номеру телефона из заявки.", leadID))
 			return
 		}
 		_, _ = t.sendMessage(ctx, t.adminChatID,
@@ -736,7 +879,6 @@ func (t *TelegramProvider) handleAdminMessage(ctx context.Context, msg *tgMessag
 		return
 	}
 
-	// Отправляем ответ дяди клиенту строго ОТ ЛИЦА БОТА (поддерживает текст, фото, голос, файлы)
 	if _, err := t.copyMessage(ctx, clientChatID, t.adminChatID, msg.MessageID); err != nil {
 		log.Printf("[telegram] ошибка отправки ответа клиенту %d: %v", clientChatID, err)
 		_, _ = t.sendMessage(ctx, t.adminChatID, "❌ Не удалось доставить ответ клиенту (возможно, он заблокировал бота).")
@@ -750,7 +892,6 @@ func (t *TelegramProvider) handleClientMessage(ctx context.Context, msg *tgMessa
 	clientChatID := msg.Chat.ID
 	userLabel := formatUserLabel(msg.From)
 
-	// Обработка перехода с сайта по deep-link: /start lead_XXXXXX или /start site
 	if strings.HasPrefix(msg.Text, "/start") {
 		fields := strings.Fields(msg.Text)
 		if len(fields) > 1 && strings.HasPrefix(fields[1], "lead_") {
@@ -763,9 +904,9 @@ func (t *TelegramProvider) handleClientMessage(ctx context.Context, msg *tgMessa
 
 				if t.adminChatID != 0 {
 					adminNotice := fmt.Sprintf(
-						"🔗 Клиент %s подключился к боту по заявке #%s.\n"+
+						"🔗 Клиент %s подключился к боту по заявке #%s (тел.: %s).\n"+
 							"Нажмите «Ответить» (Reply) на это сообщение или на фото заявки, чтобы написать ему от лица бота.",
-						userLabel, lead.ID,
+						userLabel, lead.ID, lead.Phone,
 					)
 					if noticeID, err := t.sendMessage(ctx, t.adminChatID, adminNotice); err == nil {
 						t.store.MapAdminMsgToClient(noticeID, clientChatID)
@@ -775,10 +916,9 @@ func (t *TelegramProvider) handleClientMessage(ctx context.Context, msg *tgMessa
 			}
 		}
 
-		// Обычный вход в бота без заявки
 		_, _ = t.sendMessage(ctx, clientChatID,
 			"Здравствуйте! Это официальный бот частного эксперта по оценке и скупке антиквариата.\n\n"+
-				"Отправьте сюда 2–3 фотографии предмета (общий вид, оборот, клейма) — эксперт назовёт честную цену выкупа за 5–10 минут.")
+				"Отправьте сюда 2–3 фотографии предмета (общий вид, оборот, клейма) и ваш телефон — эксперт назовёт честную цену выкупа за 5–10 минут.")
 
 		if t.adminChatID != 0 {
 			if noticeID, err := t.sendMessage(ctx, t.adminChatID,
@@ -799,7 +939,6 @@ func (t *TelegramProvider) handleClientMessage(ctx context.Context, msg *tgMessa
 		leadTag = fmt.Sprintf(" | Заявка #%s", lid)
 	}
 
-	// Если клиент прислал обычный текст — отправляем дяде одной понятной карточкой
 	if msg.Text != "" {
 		forwardedText := fmt.Sprintf("📩 Сообщение от клиента %s%s:\n\n%s", userLabel, leadTag, msg.Text)
 		if adminMsgID, err := t.sendMessage(ctx, t.adminChatID, forwardedText); err == nil {
@@ -808,7 +947,6 @@ func (t *TelegramProvider) handleClientMessage(ctx context.Context, msg *tgMessa
 		return
 	}
 
-	// Если клиент прислал фото, голосовое, видео или файл — отправляем заголовок + копию вложения
 	headerText := fmt.Sprintf("📎 Вложение от клиента %s%s (нажмите Reply на это или следующее сообщение):", userLabel, leadTag)
 	if headerID, err := t.sendMessage(ctx, t.adminChatID, headerText); err == nil {
 		t.store.MapAdminMsgToClient(headerID, clientChatID)
@@ -819,8 +957,7 @@ func (t *TelegramProvider) handleClientMessage(ctx context.Context, msg *tgMessa
 }
 
 // =============================================================================
-// 5. ЗАГОТОВКИ ПОД ВКОНТАКТЕ И MAX (ЕДИНЫЙ ИНТЕРФЕЙС MessengerProvider)
-// Когда дойдёт очередь до ботов ВК и MAX, логику добавляем прямо сюда.
+// 6. ЗАГОТОВКИ ПОД ВКОНТАКТЕ И MAX (ЕДИНЫЙ ИНТЕРФЕЙС MessengerProvider)
 // =============================================================================
 
 type VKProvider struct {
@@ -831,15 +968,12 @@ func NewVKProvider(token string) *VKProvider { return &VKProvider{token: token} 
 func (v *VKProvider) Name() string           { return "vk" }
 func (v *VKProvider) IsEnabled() bool        { return v.token != "" }
 func (v *VKProvider) BotStartURL(string) string {
-	// TODO: вернуть ссылку вида https://vk.me/your_group после создания сообщества
 	return ""
 }
 func (v *VKProvider) SendLeadToAdmin(context.Context, *Lead, []UploadedPhoto) ([]int64, error) {
-	// TODO: реализовать отправку через VK Messages API (messages.send + photos.getMessagesUploadServer)
 	return nil, nil
 }
 func (v *VKProvider) Start(ctx context.Context) error {
-	// TODO: подключить VK Bots Long Poll API / Callback API
 	<-ctx.Done()
 	return ctx.Err()
 }
@@ -852,21 +986,18 @@ func NewMaxProvider(token string) *MaxProvider { return &MaxProvider{token: toke
 func (m *MaxProvider) Name() string            { return "max" }
 func (m *MaxProvider) IsEnabled() bool         { return m.token != "" }
 func (m *MaxProvider) BotStartURL(string) string {
-	// TODO: вернуть ссылку на бота MAX после регистрации
 	return ""
 }
 func (m *MaxProvider) SendLeadToAdmin(context.Context, *Lead, []UploadedPhoto) ([]int64, error) {
-	// TODO: реализовать отправку через Bot API мессенджера MAX
 	return nil, nil
 }
 func (m *MaxProvider) Start(ctx context.Context) error {
-	// TODO: запустить polling / webhook мессенджера MAX
 	<-ctx.Done()
 	return ctx.Err()
 }
 
 // =============================================================================
-// 6. HTTP-СЕРВЕР (РАЗДАЧА САЙТА index.html И ПРИЁМ ЗАЯВОК POST /api/lead)
+// 7. HTTP-СЕРВЕР (РАЗДАЧА САЙТА index.html И ПРИЁМ ЗАЯВОК POST /api/lead)
 // =============================================================================
 
 func generateLeadID() string {
@@ -906,7 +1037,14 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 		// Ограничиваем размер запроса до 35 МБ для защиты сервера
 		r.Body = http.MaxBytesReader(w, r.Body, 35<<20)
 		if err := r.ParseMultipartForm(32 << 20); err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "некорректные данные формы или слишком большие файлы"})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "некорректные данные формы или слишком большие файлы (лимит 30 МБ)"})
+			return
+		}
+
+		// Обязательная серверная валидация номера телефона
+		phone, err := normalizeAndValidatePhone(r.FormValue("phone"))
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": err.Error()})
 			return
 		}
 
@@ -914,14 +1052,10 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 		if category == "" {
 			category = "Антиквариат"
 		}
-		phone := strings.TrimSpace(r.FormValue("phone"))
 		comment := strings.TrimSpace(r.FormValue("comment"))
-		messenger := strings.TrimSpace(r.FormValue("messenger"))
-		if messenger == "" {
-			messenger = "telegram"
-		}
+		messenger := normalizeMessengerCode(r.FormValue("messenger"))
 
-		// Считываем до 10 прикреплённых фотографий
+		// Считываем до 10 прикреплённых фотографий (до 10 МБ каждая)
 		var photos []UploadedPhoto
 		if r.MultipartForm != nil && r.MultipartForm.File != nil {
 			for _, fh := range r.MultipartForm.File["photos"] {
@@ -951,24 +1085,32 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 			Comment:     comment,
 			Messenger:   messenger,
 			PhotosCount: len(photos),
+			Delivered:   false,
 			CreatedAt:   time.Now(),
 		}
 
-		// Все веб-заявки отправляем дяде в Telegram (основной рабочий канал эксперта)
+		// Все веб-заявки отправляем эксперту в его рабочий мессенджер (Telegram; далее легко добавить VK / MAX)
 		var botStartURL string
 		if tg, ok := hub.Get("telegram"); ok && tg.IsEnabled() {
 			msgIDs, err := tg.SendLeadToAdmin(r.Context(), lead, photos)
 			if err != nil {
-				log.Printf("[api] ошибка отправки заявки #%s в Telegram: %v", lead.ID, err)
-				writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "error": "не удалось доставить заявку в Telegram"})
+				// Сохраняем заявку локально даже при сбое доставки, чтобы контакт клиента не пропал
+				store.SaveLead(lead)
+				log.Printf("[api] ошибка отправки заявки #%s (%s) в Telegram: %v", lead.ID, lead.Phone, err)
+				writeJSON(w, http.StatusBadGateway, map[string]any{
+					"ok":    false,
+					"error": "не удалось доставить заявку эксперту, попробуйте ещё раз или позвоните напрямую",
+				})
 				return
 			}
 			lead.AdminMessageIDs = msgIDs
+			lead.Delivered = true
 			botStartURL = tg.BotStartURL(lead.ID)
 		}
 
 		store.SaveLead(lead)
-		log.Printf("[api] создана заявка #%s (категория=%s, фото=%d, мессенджер=%s)", lead.ID, lead.Category, lead.PhotosCount, lead.Messenger)
+		log.Printf("[api] создана заявка #%s (тел=%s, категория=%s, фото=%d, связь=%s, доставлено=%v)",
+			lead.ID, lead.Phone, lead.Category, lead.PhotosCount, lead.Messenger, lead.Delivered)
 
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":            true,
@@ -979,15 +1121,49 @@ func handleLeadEndpoint(hub *MessengerHub, store *Store) http.HandlerFunc {
 }
 
 // =============================================================================
-// 7. ТОЧКА ВХОДА
+// 8. ТОЧКА ВХОДА
 // =============================================================================
+
+// handleConfigEndpoint отдаёт фронтенду только публичный @username бота (без токенов!)
+func handleConfigEndpoint(tg *TelegramProvider) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":           true,
+			"bot_username": tg.BotUsername(),
+			"bot_enabled":  tg.IsEnabled(),
+		})
+	}
+}
+
+// safeStaticHandler раздаёт только index.html и папку images/,
+// чтобы никто не мог скачать .env, main.go или bot_state.json через браузер.
+func safeStaticHandler() http.Handler {
+	imagesFS := http.StripPrefix("/images/", http.FileServer(http.Dir("images")))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			http.ServeFile(w, r, "index.html")
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/images/") {
+			imagesFS.ServeHTTP(w, r)
+			return
+		}
+		http.NotFound(w, r)
+	})
+}
 
 func main() {
 	cfg := loadConfig()
+	if cfg.TelegramBotToken == "" {
+		log.Println("[ВНИМАНИЕ] TELEGRAM_BOT_TOKEN пустой! Проверьте файл .env рядом с main.go.")
+	}
+	if cfg.AdminChatID == 0 {
+		log.Println("[ВНИМАНИЕ] ADMIN_CHAT_ID не задан! Укажите числовой ID в файле .env.")
+	}
+
 	store := NewStore(cfg.StateFile)
 
-	// Регистрируем все мессенджеры через единый интерфейс MessengerProvider
-	tgProvider := NewTelegramProvider(cfg.TelegramBotToken, cfg.AdminChatID, store)
+	tgProvider := NewTelegramProvider(cfg, store)
 	vkProvider := NewVKProvider(cfg.VKToken)
 	maxProvider := NewMaxProvider(cfg.MaxToken)
 	hub := NewMessengerHub(tgProvider, vkProvider, maxProvider)
@@ -995,13 +1171,20 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// Запускаем активных ботов в фоне
+	if tgProvider.IsEnabled() {
+		initCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		if err := tgProvider.InitMe(initCtx); err != nil {
+			log.Printf("[telegram] не удалось выполнить getMe при старте: %s", tgProvider.sanitizeErr(err))
+		}
+		cancel()
+	}
+
 	hub.StartAll(ctx)
 
-	// Настраиваем HTTP-маршруты: API для формы + раздача самого сайта index.html
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/lead", handleLeadEndpoint(hub, store))
-	mux.Handle("/", http.FileServer(http.Dir(".")))
+	mux.HandleFunc("/api/config", handleConfigEndpoint(tgProvider))
+	mux.Handle("/", safeStaticHandler())
 
 	srv := &http.Server{
 		Addr:              cfg.ServerAddr,
@@ -1010,7 +1193,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("[http] сервер запущен на http://localhost%s", cfg.ServerAddr)
+		log.Printf("[http] сервер запущен — откройте в браузере http://localhost%s", cfg.ServerAddr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("[http] критическая ошибка: %v", err)
 		}

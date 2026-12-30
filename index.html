@@ -37,7 +37,7 @@
   </script>
 
   <style>
-    /* Базовые настройки типографики, адаптивности и скролла (кроссплатформенность iOS/Android/Desktop) */
+    /* Базовые настройки типографики, адаптивности и скролла (iOS / Android / Desktop) */
     html {
       scroll-behavior: smooth;
       background-color: #FAF9F6;
@@ -80,18 +80,18 @@
       background-color: #F3F1EC !important;
     }
 
-    /* Стилизация активной кнопки категории */
-    .cat-btn[aria-pressed="true"] {
+    /* Активная кнопка категории и способа связи */
+    .cat-btn[aria-pressed="true"],
+    .msg-btn[aria-pressed="true"] {
       background-color: #1A1A1A;
       color: #FAF9F6;
       border-color: #1A1A1A;
     }
 
-    /* Стилизация активного переключателя мессенджера */
-    .msg-btn[aria-pressed="true"] {
-      background-color: #1A1A1A;
-      color: #FAF9F6;
-      border-color: #1A1A1A;
+    /* Состояние ошибки для обязательных полей */
+    .input-error {
+      border-color: #6B1D1D !important;
+      background-color: #FDF7F7 !important;
     }
   </style>
 </head>
@@ -99,7 +99,7 @@
 
   <!-- ===================================================================== -->
   <!-- 1. МИНИМАЛИСТИЧНАЯ ШАПКА (HEADER)                                     -->
-  <!-- Где менять: название, город и номер телефона прямо в тегах ниже       -->
+  <!-- Где менять: название и регион прямо в тегах ниже, контакты — в CONFIG -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-sm border-b border-hairline">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -122,7 +122,7 @@
         </a>
 
         <div class="flex items-center gap-1.5">
-          <!-- Ссылки на Telegram и WhatsApp автоматически подхватываются из CONFIG в JS -->
+          <!-- Ссылки на мессенджеры автоматически подхватываются из CONFIG в JS -->
           <a data-link="telegram" href="https://t.me/R_o_man_tik" target="_blank" rel="noopener noreferrer"
              aria-label="Написать в Telegram"
              class="sharp inline-flex items-center gap-1.5 border border-hairline bg-ivory hover:border-graphite px-2.5 py-2 text-xs font-medium text-graphite transition-colors">
@@ -140,27 +140,6 @@
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
             </svg>
             <span class="hidden sm:inline">WhatsApp</span>
-          </a>
-
-          <!-- ВКонтакте (ссылка пока пустая — задаётся в CONFIG.VK_URL) -->
-          <a data-link="vk" href="#" target="_blank" rel="noopener noreferrer"
-             aria-label="Написать во ВКонтакте"
-             class="sharp inline-flex items-center gap-1.5 border border-hairline bg-ivory hover:border-graphite px-2.5 py-2 text-xs font-medium text-graphite transition-colors">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 7c.2 6.2 3.4 10 9.1 10h.4v-3.6c2 .2 3.5 1.7 4.1 3.6H20c-.8-2.9-2.9-4.5-4.2-5.1 1.3-.8 3.2-2.6 3.6-4.9h-3c-.6 2.1-2.3 4-3.9 4.2V7H9.6v7.4C8 14 6.1 12 6 7H3z"></path>
-            </svg>
-            <span class="hidden md:inline">VK</span>
-          </a>
-
-          <!-- MAX (ссылка пока пустая — задаётся в CONFIG.MAX_URL) -->
-          <a data-link="max" href="#" target="_blank" rel="noopener noreferrer"
-             aria-label="Написать в MAX"
-             class="sharp inline-flex items-center gap-1.5 border border-hairline bg-ivory hover:border-graphite px-2.5 py-2 text-xs font-medium text-graphite transition-colors">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-              <path d="M7.5 15V9l4.5 4.2L16.5 9v6"></path>
-            </svg>
-            <span class="hidden md:inline">MAX</span>
           </a>
         </div>
       </div>
@@ -190,11 +169,11 @@
               <span class="text-graphite font-medium">Выплачиваем до 90% от рыночной стоимости.</span>
             </p>
 
-            <!-- 3 конкретные выгоды с тонкими бронзовыми разделителями -->
+            <!-- 3 конкретные выгоды с тонкими разделителями -->
             <div class="mt-8 border-t border-hairline">
               <div class="py-3.5 border-b border-hairline flex items-baseline gap-4">
                 <span class="font-serif text-lg font-semibold text-bronze shrink-0">01</span>
-                <p class="text-sm sm:text-base text-graphite font-medium">Оценка по фото за 5–10 минут</p>
+                <p class="text-sm sm:text-base text-graphite font-medium">Оценка по фото прямо на сайте за 5–10 минут</p>
               </div>
               <div class="py-3.5 border-b border-hairline flex items-baseline gap-4">
                 <span class="font-serif text-lg font-semibold text-bronze shrink-0">02</span>
@@ -207,7 +186,7 @@
             </div>
 
             <p class="mt-6 text-sm text-charcoal leading-relaxed border-l-2 border-bronze pl-4">
-              Пришлите снимки прямо сейчас — эксперт лично назовёт сумму выкупа и приедет с деньгами сегодня.
+              Загрузите снимки прямо здесь — эксперт получит их мгновенно, назовёт сумму выкупа удобным для вас способом и приедет с деньгами сегодня.
             </p>
           </div>
 
@@ -246,7 +225,7 @@
                       Нажмите, чтобы выбрать фото, или перетащите их сюда
                     </p>
                     <p class="text-xs text-charcoal mt-1">
-                      Можно сразу с камеры телефона &bull; Общий вид, оборот, клейма
+                      Отправка прямо через сайт без VPN &bull; Общий вид, оборот, клейма
                     </p>
                   </div>
 
@@ -308,78 +287,89 @@
                   </div>
                 </div>
 
-                <!-- 3. Номер телефона для обратной связи -->
+                <!-- 3. ОБЯЗАТЕЛЬНЫЙ номер телефона для обратной связи -->
                 <div>
                   <label for="phoneInput" class="block text-xs font-medium uppercase tracking-wider text-charcoal mb-2">
-                    3. Ваш телефон для связи
+                    3. Ваш телефон для связи <span class="text-burgundy font-semibold" aria-hidden="true">*</span>
                   </label>
                   <input id="phoneInput"
+                         name="phone"
                          type="tel"
                          inputmode="tel"
                          autocomplete="tel"
+                         required
+                         aria-required="true"
+                         aria-describedby="phoneHint phoneError"
                          placeholder="+7 (999) 000-00-00"
                          class="sharp w-full border border-hairline bg-ivory px-3.5 py-2.5 text-base sm:text-sm text-graphite placeholder:text-charcoal/60 focus:outline-none focus:border-graphite transition-colors" />
-                  <p class="mt-1 text-[11px] text-charcoal">
-                    Чтобы эксперт мог напрямую перезвонить и назвать цену выкупа
+                  <p id="phoneError" class="hidden mt-1.5 text-xs text-burgundy font-medium" role="alert"></p>
+                  <p id="phoneHint" class="mt-1 text-[11px] text-charcoal">
+                    Обязательное поле — эксперт назовёт цену выкупа звонком или в выбранном мессенджере
                   </p>
                 </div>
 
-                <!-- 4. Опциональный комментарий -->
-                <div>
-                  <label for="commentInput" class="block text-xs font-medium uppercase tracking-wider text-charcoal mb-2">
-                    4. Комментарий (необязательно)
-                  </label>
-                  <input id="commentInput"
-                         type="text"
-                         placeholder="Кратко: размер, год, клейма или ваши пожелания"
-                         class="sharp w-full border border-hairline bg-ivory px-3.5 py-2.5 text-base sm:text-sm text-graphite placeholder:text-charcoal/60 focus:outline-none focus:border-graphite transition-colors" />
-                </div>
-
-                <!-- 5. Выбор мессенджера -->
+                <!-- 4. Выбор удобного способа связи (отправка всегда идёт прямо через сайт) -->
                 <div>
                   <label class="block text-xs font-medium uppercase tracking-wider text-charcoal mb-2">
-                    5. Где вам удобнее получить оценку?
+                    4. Как вам удобнее получить оценку?
                   </label>
-                  <div class="grid grid-cols-2 gap-2" role="group" aria-label="Выбор мессенджера">
+                  <div class="grid grid-cols-2 gap-2" role="group" aria-label="Удобный способ получения оценки">
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                            data-messenger="telegram"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            data-messenger="phone"
                             aria-pressed="true">
-                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                      </svg>
+                      Звонок / SMS
+                    </button>
+
+                    <button type="button"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            data-messenger="telegram"
+                            aria-pressed="false">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M22 2L11 13"></path>
                         <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
                       </svg>
                       Telegram
                     </button>
+
                     <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            data-messenger="max"
+                            aria-pressed="false">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                      MAX
+                    </button>
+
+                    <button type="button"
+                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                             data-messenger="whatsapp"
                             aria-pressed="false">
-                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
                       </svg>
                       WhatsApp
                     </button>
-                    <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                            data-messenger="vk"
-                            aria-pressed="false">
-                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 7c.2 6.2 3.4 10 9.1 10h.4v-3.6c2 .2 3.5 1.7 4.1 3.6H20c-.8-2.9-2.9-4.5-4.2-5.1 1.3-.8 3.2-2.6 3.6-4.9h-3c-.6 2.1-2.3 4-3.9 4.2V7H9.6v7.4C8 14 6.1 12 6 7H3z"></path>
-                      </svg>
-                      ВКонтакте
-                    </button>
-                    <button type="button"
-                            class="msg-btn sharp border border-hairline bg-ivory py-2.5 px-3 text-xs sm:text-sm font-medium text-graphite hover:border-graphite transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                            data-messenger="max"
-                            aria-pressed="false">
-                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-                        <path d="M7.5 15V9l4.5 4.2L16.5 9v6"></path>
-                      </svg>
-                      MAX
-                    </button>
                   </div>
+                  <p id="deliveryHint" class="mt-1.5 text-[11px] leading-relaxed text-charcoal">
+                    Заявка и фото отправляются прямо с сайта — эксперт перезвонит вам в течение 5–10 минут.
+                  </p>
+                </div>
+
+                <!-- 5. Опциональный комментарий -->
+                <div>
+                  <label for="commentInput" class="block text-xs font-medium uppercase tracking-wider text-charcoal mb-2">
+                    5. Комментарий (необязательно)
+                  </label>
+                  <input id="commentInput"
+                         name="comment"
+                         type="text"
+                         placeholder="Кратко: размер, год, клейма или удобное время для связи"
+                         class="sharp w-full border border-hairline bg-ivory px-3.5 py-2.5 text-base sm:text-sm text-graphite placeholder:text-charcoal/60 focus:outline-none focus:border-graphite transition-colors" />
                 </div>
 
                 <!-- Согласие по 152-ФЗ (обязательно при сборе телефона в РФ) -->
@@ -400,7 +390,7 @@
                 <div class="pt-1">
                   <button id="submitBtn"
                           type="submit"
-                          class="sharp w-full bg-burgundy hover:bg-burgundyDark text-ivory font-medium text-sm sm:text-base tracking-wide py-4 px-6 transition-colors cursor-pointer">
+                          class="sharp w-full bg-burgundy hover:bg-burgundyDark disabled:opacity-60 disabled:cursor-not-allowed text-ivory font-medium text-sm sm:text-base tracking-wide py-4 px-6 transition-colors cursor-pointer">
                     Отправить на оценку
                   </button>
                 </div>
@@ -417,10 +407,8 @@
 
     <!-- ===================================================================== -->
     <!-- 3. БЛОК «ЧТО МЫ ВЫКУПАЕМ ДОРОГО» (5 КАРТОЧЕК)                         -->
-    <!-- Инструкция по фото: сейчас загружаются музейные фото из открытых      -->
-    <!-- архивов для наглядного предпросмотра. Чтобы поставить именно ваши     -->
-    <!-- фотографии при выгрузке на хостинг, положите их в папку images/       -->
-    <!-- рядом с index.html и замените ссылку в src="..." на указанный путь.   -->
+    <!-- Где менять фото: положите файлы в папку images/ рядом с index.html    -->
+    <!-- и замените ссылки в src="..." на images/painting.jpg и т.д.           -->
     <!-- ===================================================================== -->
     <section class="border-b border-hairline bg-ivory">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
@@ -609,7 +597,7 @@
             <span class="font-serif text-5xl font-medium text-bronze leading-none">01</span>
             <h3 class="font-serif text-2xl font-semibold text-graphite mt-4">Отправляете 2–3 фото</h3>
             <p class="mt-2.5 text-sm text-charcoal leading-relaxed">
-              Сфотографируйте предмет при дневном свете: общий вид, оборотную сторону, подписи или клейма.
+              Сфотографируйте предмет при дневном свете: общий вид, оборотную сторону, подписи или клейма — и загрузите прямо на сайте.
             </p>
           </div>
 
@@ -617,7 +605,7 @@
             <span class="font-serif text-5xl font-medium text-bronze leading-none">02</span>
             <h3 class="font-serif text-2xl font-semibold text-graphite mt-4">Называем честную цену</h3>
             <p class="mt-2.5 text-sm text-charcoal leading-relaxed">
-              Эксперт оценивает подлинность и состояние за 5–10 минут и озвучивает реальную сумму выкупа.
+              Эксперт оценивает подлинность и состояние за 5–10 минут и связывается с вами по телефону или в удобном мессенджере.
             </p>
           </div>
 
@@ -659,43 +647,31 @@
               Есть антиквариат, но сомневаетесь в его ценности?
             </h2>
             <p class="mt-3 text-sm sm:text-base text-ivory/75 leading-relaxed">
-              Оценка полностью бесплатна и ни к чему вас не обязывает. Просто пришлите фото в удобный мессенджер.
+              Оценка полностью бесплатна и ни к чему вас не обязывает. Отправьте фото прямо на сайте или напишите в удобный мессенджер.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
-            <a data-link="telegram" href="https://t.me/R_o_man_tik" target="_blank" rel="noopener noreferrer"
+          <div class="flex flex-col sm:flex-row flex-wrap gap-3 shrink-0">
+            <a href="#appraisal"
                class="sharp bg-burgundy hover:bg-burgundyDark text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+              Отправить фото на сайте
+            </a>
+
+            <a data-link="telegram" href="https://t.me/R_o_man_tik" target="_blank" rel="noopener noreferrer"
+               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-5 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M22 2L11 13"></path>
                 <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
               </svg>
-              Написать в Telegram
+              Telegram
             </a>
 
             <a data-link="whatsapp" href="https://wa.me/79042251714" target="_blank" rel="noopener noreferrer"
-               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
+               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-5 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
               </svg>
-              Написать в WhatsApp
-            </a>
-
-            <a data-link="vk" href="#" target="_blank" rel="noopener noreferrer"
-               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 7c.2 6.2 3.4 10 9.1 10h.4v-3.6c2 .2 3.5 1.7 4.1 3.6H20c-.8-2.9-2.9-4.5-4.2-5.1 1.3-.8 3.2-2.6 3.6-4.9h-3c-.6 2.1-2.3 4-3.9 4.2V7H9.6v7.4C8 14 6.1 12 6 7H3z"></path>
-              </svg>
-              Написать во ВКонтакте
-            </a>
-
-            <a data-link="max" href="#" target="_blank" rel="noopener noreferrer"
-               class="sharp border border-ivory/30 hover:border-ivory text-ivory text-sm font-medium px-6 py-3.5 text-center transition-colors inline-flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-                <path d="M7.5 15V9l4.5 4.2L16.5 9v6"></path>
-              </svg>
-              Написать в MAX
+              WhatsApp
             </a>
           </div>
         </div>
@@ -741,16 +717,16 @@
       </div>
       <div class="p-6 overflow-y-auto text-xs sm:text-sm text-charcoal leading-relaxed space-y-3">
         <p>
-          <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, комментарии к ним, а также данные, которые пользователь добровольно передаёт при переходе в мессенджеры Telegram, WhatsApp, ВКонтакте или MAX для получения оценки.
+          <strong>1. Оператор:</strong> [Укажите ФИО ИП / Самозанятого / Название антикварного кабинета], г. Санкт-Петербург, тел.: <span data-text="phone">+7 (904) 225-17-14</span>.
         </p>
         <p>
-          <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, комментарии к ним, а также данные, которые пользователь добровольно передаёт при переходе в мессенджеры Telegram или WhatsApp для получения оценки.
+          <strong>2. Какие данные обрабатываются:</strong> номер телефона, фотографии предметов антиквариата, выбранный способ обратной связи и комментарии, которые пользователь добровольно отправляет через форму на сайте или в мессенджерах.
         </p>
         <p>
           <strong>3. Цель обработки:</strong> проведение предварительной оценки предметов старины, обратная связь с пользователем и организация встречи по его запросу.
         </p>
         <p>
-          <strong>4. Конфиденциальность:</strong> мы не передаём полученные фотографии и контакты третьим лицам, за исключением случаев, прямо предусмотренных законодательством РФ. Пользователь вправе в любой момент потребовать удаления своих данных, написав в указанный на сайте мессенджер.
+          <strong>4. Конфиденциальность:</strong> мы не передаём полученные фотографии и контакты третьим лицам, за исключением случаев, прямо предусмотренных законодательством РФ. Пользователь вправе в любой момент потребовать удаления своих данных, связавшись с оператором по указанному на сайте телефону или в мессенджере.
         </p>
       </div>
       <div class="px-6 py-3.5 border-t border-hairline bg-stonewarm flex justify-end">
@@ -762,60 +738,59 @@
     </div>
   </div>
 
-  <!-- Ненавязчивое уведомление (тост) для неподключённых ссылок мессенджеров -->
-  <div id="siteToast"
-       role="status"
-       aria-live="polite"
-       class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 sharp bg-graphite text-ivory border border-bronze/50 px-5 py-3 text-xs sm:text-sm shadow-lg max-w-[92vw] text-center">
-  </div>
-
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: КОНФИГУРАЦИЯ, ЗАГРУЗКА ФОТО И ПЕРЕНАПРАВЛЕНИЕ В ЧАТ       -->
+  <!-- JAVASCRIPT: ЗАГРУЗКА ФОТО, ВАЛИДАЦИЯ ТЕЛЕФОНА И ОТПРАВКА НА БЭКЕНД    -->
   <!-- ===================================================================== -->
   <script>
     /**
      * =====================================================================
-     * НАСТРОЙКИ САЙТА
-     * Токен Telegram-бота теперь безопасно хранится на сервере в main.go!
+     * ПУБЛИЧНЫЕ НАСТРОЙКИ ФРОНТЕНДА
+     * ВАЖНО: секретные токены ботов (TELEGRAM_BOT_TOKEN, ADMIN_CHAT_ID)
+     * хранятся ТОЛЬКО на сервере в файле .env (main.go), не в HTML!
      * =====================================================================
      */
     const CONFIG = {
-      // 1. Адрес Go-бэкенда для приёма заявок и фото.
-      // Когда запустите сайт через main.go, укажите "/api/lead" (или полный URL сервера).
-      // Пока пусто — сайт работает в автономном режиме прямого перехода в мессенджер.
-      BACKEND_API_URL: "",
+      // Адрес Go-бэкенда для приёма заявок (на одном домене оставьте "/api/lead")
+      API_LEAD_URL: "/api/lead",
+      API_CONFIG_URL: "/api/config",
 
-      // 2. Юзернейм Telegram-бота БЕЗ @ (например, "antikvar_eval_bot").
-      // Если указан — клиент перенаправляется именно в БОТА (чтобы дядя отвечал от лица бота).
-      TELEGRAM_BOT_USERNAME: "",
-
-      // 3. Резервный личный ник Telegram БЕЗ @ (используется, пока TELEGRAM_BOT_USERNAME пустой)
+      // Никнейм эксперта в Telegram БЕЗ @ (резервная ссылка, если бот ещё не авторизован)
       TELEGRAM_USERNAME: "R_o_man_tik",
 
-      // 4. Номер WhatsApp в международном формате ТОЛЬКО ЦИФРЫ
+      // Номер WhatsApp эксперта в международном формате ТОЛЬКО ЦИФРЫ
       WHATSAPP_PHONE: "79042251714",
 
-      // 5. Ссылки на ВКонтакте и MAX (пока пустые — подставите ссылки на группу/бота позже)
-      VK_URL: "",
-      MAX_URL: "",
-
-      // 6. Номер телефона для звонков (отображается в шапке и политике конфиденциальности)
+      // Номер телефона для звонков (шапка, политика конфиденциальности, резервная связь)
       PHONE_DISPLAY: "+7 (904) 225-17-14",
-      PHONE_RAW: "+79042251714"
+      PHONE_RAW: "+79042251714",
+
+      // Лимиты загрузки фото (синхронизированы с main.go)
+      MAX_PHOTOS: 10,
+      MAX_SINGLE_PHOTO_MB: 10,
+      MAX_TOTAL_UPLOAD_MB: 30
+    };
+
+    // Тексты-подсказки под выбором способа получения оценки
+    const DELIVERY_HINTS = {
+      phone: "Заявка и фото отправляются прямо с сайта — эксперт перезвонит вам в течение 5–10 минут.",
+      telegram: "Заявка и фото отправляются прямо с сайта — эксперт ответит в Telegram по вашему номеру (после отправки можно открыть чат с ботом).",
+      max: "Заявка и фото отправляются прямо с сайта — эксперт свяжется с вами в мессенджере MAX по указанному номеру.",
+      whatsapp: "Заявка и фото отправляются прямо с сайта — эксперт напишет вам в WhatsApp по указанному номеру."
     };
 
     const MESSENGER_LABELS = {
+      phone: "Звонок / SMS",
       telegram: "Telegram",
-      whatsapp: "WhatsApp",
-      vk: "ВКонтакте",
-      max: "MAX"
+      max: "MAX",
+      whatsapp: "WhatsApp"
     };
 
-    // Состояние формы
+    // Текущее состояние формы
     const state = {
       files: [],
       category: "Живопись",
-      messenger: "telegram"
+      messenger: "phone",
+      botUsername: ""
     };
 
     // Элементы DOM
@@ -826,23 +801,13 @@
     const fileCountLabel = document.getElementById("fileCountLabel");
     const addMoreBtn = document.getElementById("addMoreBtn");
     const phoneInput = document.getElementById("phoneInput");
+    const phoneError = document.getElementById("phoneError");
+    const deliveryHint = document.getElementById("deliveryHint");
     const commentInput = document.getElementById("commentInput");
     const privacyConsent = document.getElementById("privacyConsent");
     const appraisalForm = document.getElementById("appraisalForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusBox = document.getElementById("statusBox");
-    const siteToast = document.getElementById("siteToast");
-    let toastTimer = null;
-
-    // Показать короткое уведомление внизу экрана (вместо alert)
-    function showToast(text) {
-      siteToast.textContent = text;
-      siteToast.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        siteToast.classList.add("hidden");
-      }, 3600);
-    }
 
     // Безопасное экранирование HTML
     function escapeHtml(str) {
@@ -854,41 +819,17 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Привязка ссылки или заглушки к кнопке мессенджера
-    function bindOptionalMessengerLink(selector, url, label) {
-      const cleanUrl = (url || "").trim();
-      document.querySelectorAll(selector).forEach((el) => {
-        if (cleanUrl) {
-          el.href = cleanUrl;
-          el.onclick = null;
-        } else {
-          el.href = "#";
-          el.onclick = (e) => {
-            e.preventDefault();
-            showToast(`Ссылка на ${label} скоро будет добавлена. Сейчас можно написать в Telegram или WhatsApp.`);
-          };
-        }
-      });
-    }
-
-    // 1. Инициализация всех ссылок и контактов по всему сайту из CONFIG
-    function initStaticMessengerLinks() {
-      const cleanBot = CONFIG.TELEGRAM_BOT_USERNAME.replace(/^@/, "").trim();
+    // 1. Инициализация контактных ссылок по сайту и загрузка публичного @username бота
+    function initStaticLinks() {
       const cleanTg = CONFIG.TELEGRAM_USERNAME.replace(/^@/, "").trim();
       const cleanWa = CONFIG.WHATSAPP_PHONE.replace(/\D/g, "");
 
-      // Если настроен бот — все кнопки Telegram ведут прямо в бота
-      const tgTarget = cleanBot ? `https://t.me/${cleanBot}?start=site` : `https://t.me/${cleanTg}`;
-
       document.querySelectorAll('[data-link="telegram"]').forEach((el) => {
-        el.href = tgTarget;
+        el.href = `https://t.me/${cleanTg}`;
       });
       document.querySelectorAll('[data-link="whatsapp"]').forEach((el) => {
         el.href = `https://wa.me/${cleanWa}`;
       });
-      bindOptionalMessengerLink('[data-link="vk"]', CONFIG.VK_URL, "ВКонтакте");
-      bindOptionalMessengerLink('[data-link="max"]', CONFIG.MAX_URL, "MAX");
-
       document.querySelectorAll('[data-link="phone"]').forEach((el) => {
         el.href = `tel:${CONFIG.PHONE_RAW}`;
         el.textContent = CONFIG.PHONE_DISPLAY;
@@ -898,14 +839,33 @@
       });
     }
 
-    // Лёгкая кроссплатформенная маска российского телефона (+7 (XXX) XXX-XX-XX)
-    function formatPhoneInput(value) {
-      let digits = value.replace(/\D/g, "");
+    async function fetchPublicServerConfig() {
+      try {
+        if (window.location.protocol === "file:") return;
+        const res = await fetch(CONFIG.API_CONFIG_URL, { method: "GET" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && data.bot_username) {
+          state.botUsername = String(data.bot_username).replace(/^@/, "").trim();
+        }
+      } catch (_) {
+        // Тихо оставляем резервные ссылки из CONFIG
+      }
+    }
+
+    // 2. Форматирование и строгая валидация обязательного российского номера телефона
+    function normalizePhoneDigits(value) {
+      let digits = String(value || "").replace(/\D/g, "");
       if (!digits) return "";
       if (digits[0] === "8") digits = "7" + digits.slice(1);
-      if (digits[0] === "9") digits = "7" + digits;
-      if (digits[0] !== "7") digits = "7" + digits;
-      digits = digits.slice(0, 11);
+      else if (digits[0] === "9") digits = "7" + digits;
+      else if (digits[0] !== "7") digits = "7" + digits;
+      return digits.slice(0, 11);
+    }
+
+    function formatPhoneInput(value) {
+      const digits = normalizePhoneDigits(value);
+      if (!digits) return "";
 
       let result = "+7";
       if (digits.length > 1) result += " (" + digits.slice(1, 4);
@@ -915,44 +875,110 @@
       return result;
     }
 
+    function setPhoneFieldError(message) {
+      if (message) {
+        phoneInput.classList.add("input-error");
+        phoneInput.setAttribute("aria-invalid", "true");
+        phoneError.textContent = message;
+        phoneError.classList.remove("hidden");
+      } else {
+        phoneInput.classList.remove("input-error");
+        phoneInput.removeAttribute("aria-invalid");
+        phoneError.textContent = "";
+        phoneError.classList.add("hidden");
+      }
+    }
+
+    function validatePhoneField() {
+      const raw = phoneInput.value.trim();
+      const digits = normalizePhoneDigits(raw);
+
+      if (!raw || digits.length === 0) {
+        setPhoneFieldError("Введите номер телефона — он обязателен для получения оценки.");
+        return false;
+      }
+
+      if (digits.length < 11) {
+        setPhoneFieldError("Введите номер полностью: 11 цифр, например +7 (999) 123-45-67.");
+        return false;
+      }
+
+      setPhoneFieldError("");
+      return true;
+    }
+
     phoneInput.addEventListener("input", (e) => {
       const raw = e.target.value;
-      // Позволяем пользователю полностью очистить поле
-      if (raw.replace(/\D/g, "").length === 0) {
+      const digitsOnly = raw.replace(/\D/g, "");
+      if (digitsOnly.length === 0) {
         e.target.value = "";
         return;
       }
       e.target.value = formatPhoneInput(raw);
+      if (normalizePhoneDigits(e.target.value).length === 11) {
+        setPhoneFieldError("");
+      }
     });
 
-    // Форматирование размера файла
+    // Удобное стирание символов форматирования (скобок/дефисов) клавишей Backspace
+    phoneInput.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace") {
+        const val = phoneInput.value;
+        if (val === "+7" || val === "+7 (") {
+          e.preventDefault();
+          phoneInput.value = "";
+        }
+      }
+    });
+
+    phoneInput.addEventListener("blur", () => {
+      if (phoneInput.value.trim().length > 0) {
+        validatePhoneField();
+      }
+    });
+
+    // 3. Обработка загрузки и превью фотографий
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + " Б";
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " КБ";
       return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
     }
 
-    // Проверка, что файл — изображение (с учётом iOS HEIC и пустого MIME на Android)
     function isImageFile(file) {
       if (file.type && file.type.startsWith("image/")) return true;
       return /\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/i.test(file.name || "");
     }
 
-    // 2. Обработка загрузки и превью фотографий
     function addFiles(fileList) {
       const incoming = Array.from(fileList).filter(isImageFile);
       if (!incoming.length) return;
 
-      // Ограничение до 10 фото (лимит Telegram sendMediaGroup)
-      const availableSlots = Math.max(0, 10 - state.files.length);
+      const maxSingleBytes = CONFIG.MAX_SINGLE_PHOTO_MB * 1024 * 1024;
+      const maxTotalBytes = CONFIG.MAX_TOTAL_UPLOAD_MB * 1024 * 1024;
+      let currentTotalBytes = state.files.reduce((sum, item) => sum + item.file.size, 0);
+      let skippedBySize = 0;
+
+      const availableSlots = Math.max(0, CONFIG.MAX_PHOTOS - state.files.length);
       const accepted = incoming.slice(0, availableSlots);
 
       accepted.forEach((file) => {
+        if (file.size > maxSingleBytes || currentTotalBytes + file.size > maxTotalBytes) {
+          skippedBySize++;
+          return;
+        }
+        currentTotalBytes += file.size;
         state.files.push({
           file,
           url: URL.createObjectURL(file)
         });
       });
+
+      if (skippedBySize > 0) {
+        showStatus(`
+          <p class="font-medium text-burgundy">Часть файлов не добавлена из-за размера</p>
+          <p class="text-xs text-charcoal">Максимум ${CONFIG.MAX_SINGLE_PHOTO_MB} МБ на одно фото и ${CONFIG.MAX_TOTAL_UPLOAD_MB} МБ суммарно.</p>
+        `);
+      }
 
       renderPreviews();
     }
@@ -965,6 +991,14 @@
       renderPreviews();
     }
 
+    function clearFiles() {
+      state.files.forEach((item) => {
+        if (item.url) URL.revokeObjectURL(item.url);
+      });
+      state.files = [];
+      renderPreviews();
+    }
+
     function renderPreviews() {
       previewGrid.innerHTML = "";
       if (state.files.length === 0) {
@@ -973,7 +1007,7 @@
       }
 
       previewContainer.classList.remove("hidden");
-      fileCountLabel.textContent = `Выбрано фото: ${state.files.length} (макс. 10)`;
+      fileCountLabel.textContent = `Выбрано фото: ${state.files.length} (макс. ${CONFIG.MAX_PHOTOS})`;
 
       state.files.forEach((item, index) => {
         const card = document.createElement("div");
@@ -996,7 +1030,6 @@
         previewGrid.appendChild(card);
       });
 
-      // Обработчики удаления
       previewGrid.querySelectorAll("[data-remove-index]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1005,7 +1038,6 @@
       });
     }
 
-    // Клики и Drag-and-Drop по зоне загрузки
     dropzone.addEventListener("click", () => photoInput.click());
     dropzone.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -1040,7 +1072,7 @@
       }
     });
 
-    // 3. Выбор категории
+    // 4. Выбор категории
     function setCategory(catName) {
       state.category = catName;
       document.querySelectorAll(".cat-btn").forEach((btn) => {
@@ -1052,126 +1084,71 @@
       btn.addEventListener("click", () => setCategory(btn.dataset.category));
     });
 
-    // Кнопки «Оценить по фото» на карточках категорий
     document.querySelectorAll("[data-select-category]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const targetCategory = btn.dataset.selectCategory;
-        setCategory(targetCategory);
+        setCategory(btn.dataset.selectCategory);
         document.getElementById("appraisal").scrollIntoView({ behavior: "smooth" });
-
-        // Лёгкая подсветка зоны загрузки фото
         dropzone.classList.remove("dropzone-highlight");
         void dropzone.offsetWidth;
         dropzone.classList.add("dropzone-highlight");
       });
     });
 
-    // 4. Выбор мессенджера
+    // 5. Выбор удобного способа связи
     document.querySelectorAll(".msg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.messenger = btn.dataset.messenger;
         document.querySelectorAll(".msg-btn").forEach((b) => {
           b.setAttribute("aria-pressed", b === btn ? "true" : "false");
         });
+        deliveryHint.textContent = DELIVERY_HINTS[state.messenger] || DELIVERY_HINTS.phone;
       });
     });
 
-    // 5. Формирование текста сообщения и ссылки на мессенджер
-    function buildMessageText(photosSentToServer, leadId) {
-      const phone = phoneInput.value.trim();
-      const comment = commentInput.value.trim();
-      const parts = [
-        leadId ? `Здравствуйте! Заявка #${leadId} на оценку антиквариата.` : `Здравствуйте! Хочу оценить антиквариат.`,
-        `Категория: ${state.category}.`
-      ];
-
-      if (phone) {
-        parts.push(`Телефон для связи: ${phone}`);
-      }
-
-      if (comment) {
-        parts.push(`Комментарий: ${comment}`);
-      }
-
-      if (photosSentToServer && state.files.length > 0) {
-        parts.push(`Фотографии (${state.files.length} шт.) уже переданы эксперту через сайт.`);
-      } else if (state.files.length > 0) {
-        parts.push(`Сейчас прикреплю ${state.files.length} фото в этот чат.`);
-      } else {
-        parts.push(`Готов(а) прислать фотографии в этот чат или обсудить по телефону.`);
-      }
-
-      return parts.join("\n");
-    }
-
-    function buildMessengerUrl(text, leadId) {
-      const encoded = encodeURIComponent(text);
-      const cleanBot = CONFIG.TELEGRAM_BOT_USERNAME.replace(/^@/, "").trim();
-      const cleanTg = CONFIG.TELEGRAM_USERNAME.replace(/^@/, "").trim();
-      const cleanWa = CONFIG.WHATSAPP_PHONE.replace(/\D/g, "");
-
-      if (state.messenger === "telegram") {
-        // Приоритет — Telegram-бот (с deep-link привязкой к заявке, если есть leadId)
-        if (cleanBot) {
-          const startParam = leadId ? `lead_${leadId}` : "site";
-          return `https://t.me/${cleanBot}?start=${encodeURIComponent(startParam)}`;
-        }
-        return `https://t.me/${cleanTg}?text=${encoded}`;
-      }
-      if (state.messenger === "whatsapp") {
-        return `https://wa.me/${cleanWa}?text=${encoded}`;
-      }
-      if (state.messenger === "vk") {
-        return CONFIG.VK_URL.trim();
-      }
-      if (state.messenger === "max") {
-        return CONFIG.MAX_URL.trim();
-      }
-      return "";
-    }
-
-    // Безопасное открытие мессенджера на всех платформах (включая Safari на iPhone/iPad)
-    function openMessengerSafely(url) {
-      if (!url) return;
-      const popup = window.open(url, "_blank", "noopener,noreferrer");
-      if (!popup || popup.closed || typeof popup.closed === "undefined") {
-        window.location.href = url;
-      }
-    }
-
-    // Отправка заявки и фотографий на Go-сервер (POST /api/lead)
-    async function sendLeadToGoBackend() {
-      const formData = new FormData();
-      formData.append("category", state.category);
-      formData.append("phone", phoneInput.value.trim());
-      formData.append("comment", commentInput.value.trim());
-      formData.append("messenger", state.messenger);
-
-      state.files.forEach((item) => {
-        formData.append("photos", item.file, item.file.name);
-      });
-
-      const res = await fetch(CONFIG.BACKEND_API_URL.trim(), {
-        method: "POST",
-        body: formData
-      });
-
-      if (!res.ok) {
-        throw new Error(`Ошибка сервера (${res.status})`);
-      }
-      return res.json();
-    }
-
+    // 6. Помощники для статусов и резервных ссылок на мессенджеры
     function showStatus(htmlContent) {
       statusBox.innerHTML = htmlContent;
       statusBox.classList.remove("hidden");
     }
 
-    // 6. Обработка отправки формы
+    function buildFallbackMessageText(photosCount) {
+      const phone = phoneInput.value.trim();
+      const comment = commentInput.value.trim();
+      const parts = [
+        "Здравствуйте! Хочу оценить антиквариат.",
+        `Категория: ${state.category}.`,
+        `Телефон для связи: ${phone}`
+      ];
+      if (comment) parts.push(`Комментарий: ${comment}`);
+      if (photosCount > 0) parts.push(`Готов(а) прикрепить ${photosCount} фото в этот чат.`);
+      return parts.join("\n");
+    }
+
+    function buildDirectMessengerUrl(messenger, text) {
+      const encoded = encodeURIComponent(text);
+      const cleanTg = CONFIG.TELEGRAM_USERNAME.replace(/^@/, "").trim();
+      const cleanWa = CONFIG.WHATSAPP_PHONE.replace(/\D/g, "");
+      if (messenger === "whatsapp") {
+        return `https://wa.me/${cleanWa}?text=${encoded}`;
+      }
+      return `https://t.me/${cleanTg}?text=${encoded}`;
+    }
+
+    // 7. Отправка заявки напрямую через Go-сервер (/api/lead)
     appraisalForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      // Проверка согласия по 152-ФЗ
+      // Проверка 1: Обязательный номер телефона
+      if (!validatePhoneField()) {
+        showStatus(`
+          <p class="font-medium text-burgundy">Укажите номер телефона для связи</p>
+          <p class="text-xs text-charcoal">Без номера эксперт не сможет сообщить вам цену выкупа. Формат: +7 (999) 000-00-00.</p>
+        `);
+        phoneInput.focus();
+        return;
+      }
+
+      // Проверка 2: Согласие по 152-ФЗ
       if (!privacyConsent.checked) {
         showStatus(`
           <p class="font-medium text-burgundy">Подтвердите согласие на обработку данных</p>
@@ -1181,117 +1158,133 @@
         return;
       }
 
-      // Мягкая проверка номера телефона, если пользователь начал его вводить
-      const rawPhoneDigits = phoneInput.value.replace(/\D/g, "");
-      if (rawPhoneDigits.length > 0 && rawPhoneDigits.length < 11) {
-        showStatus(`
-          <p class="font-medium text-burgundy">Проверьте номер телефона</p>
-          <p class="text-xs text-charcoal">Введите номер полностью (11 цифр, например +7 (999) 123-45-67) или оставьте поле пустым.</p>
-        `);
-        phoneInput.focus();
-        return;
-      }
+      const photosCount = state.files.length;
+      const selectedMessenger = state.messenger;
+      const messengerLabel = MESSENGER_LABELS[selectedMessenger] || "Звонок / SMS";
+      const phoneFormatted = formatPhoneInput(phoneInput.value);
+      phoneInput.value = phoneFormatted;
 
-      const messengerLabel = MESSENGER_LABELS[state.messenger] || "мессенджер";
-      const hasBackend = Boolean(CONFIG.BACKEND_API_URL.trim());
-      const phoneVal = phoneInput.value.trim();
+      // Собираем FormData для отправки на Go-бэкенд
+      const formData = new FormData();
+      formData.append("category", state.category);
+      formData.append("phone", phoneFormatted);
+      formData.append("comment", commentInput.value.trim());
+      formData.append("messenger", selectedMessenger);
+      state.files.forEach((item) => {
+        formData.append("photos", item.file, item.file.name);
+      });
 
-      // Сценарий А: Подключён Go-сервер (фото и телефон безопасно уходят на бэкенд -> в бота дяде)
-      if (hasBackend) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = state.files.length > 0 ? "Отправляем фото эксперту..." : "Отправляем заявку...";
-        showStatus(`<p class="text-xs text-charcoal">Передаём заявку эксперту, пожалуйста подождите...</p>`);
-
-        try {
-          const data = await sendLeadToGoBackend();
-          const leadId = data.lead_id || "";
-          const chatText = buildMessageText(true, leadId);
-
-          // Для Telegram используем готовую ссылку на бота от Go-сервера (с ?start=lead_...)
-          const chatUrl = (state.messenger === "telegram" && data.bot_start_url)
-            ? data.bot_start_url
-            : buildMessengerUrl(chatText, leadId);
-
-          if (chatUrl) {
-            showStatus(`
-              <p class="font-medium text-graphite">Заявка ${leadId ? "#" + escapeHtml(leadId) + " " : ""}успешно отправлена эксперту.</p>
-              <p class="text-xs text-charcoal leading-relaxed">
-                ${state.messenger === "telegram"
-                  ? "Нажмите «Запустить» (Start) в открывшемся Telegram-боте, чтобы получать ответы эксперта прямо в чат."
-                  : `Открываем диалог в ${messengerLabel}${phoneVal ? " — эксперт также сможет перезвонить вам" : ""}.`}
-              </p>
-              <a href="${chatUrl}" target="_blank" rel="noopener noreferrer"
-                 class="sharp inline-block mt-1 bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
-                Открыть ${state.messenger === "telegram" ? "Telegram-бота" : messengerLabel} &rarr;
-              </a>
-            `);
-            openMessengerSafely(chatUrl);
-          } else {
-            showStatus(`
-              <p class="font-medium text-graphite">Заявка ${leadId ? "#" + escapeHtml(leadId) + " " : ""}получена экспертом.</p>
-              <p class="text-xs text-charcoal leading-relaxed">
-                Чат в ${messengerLabel} пока настраивается, но ваша заявка уже передана эксперту. ${phoneVal ? "Он свяжется с вами по указанному номеру телефона." : "Вы также можете написать напрямую в Telegram или WhatsApp."}
-              </p>
-            `);
-          }
-        } catch (err) {
-          const fallbackText = buildMessageText(false, "");
-          const fallbackUrl = buildMessengerUrl(fallbackText, "");
-          showStatus(`
-            <p class="font-medium text-burgundy">Не удалось отправить заявку через сервер.</p>
-            <p class="text-xs text-charcoal">
-              ${fallbackUrl
-                ? `Нажмите кнопку ниже, чтобы перейти напрямую в ${messengerLabel}.`
-                : `Попробуйте выбрать Telegram или WhatsApp или позвоните нам по номеру ${escapeHtml(CONFIG.PHONE_DISPLAY)}.`}
-            </p>
-            ${fallbackUrl ? `
-              <a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer"
-                 class="sharp inline-block mt-1 bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
-                Перейти в ${messengerLabel} &rarr;
-              </a>
-            ` : ""}
-          `);
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Отправить на оценку";
-        }
-        return;
-      }
-
-      // Сценарий Б: Автономный режим без Go-сервера (прямой переход в бота или мессенджер)
-      const chatText = buildMessageText(false, "");
-      const chatUrl = buildMessengerUrl(chatText, "");
-
-      if (!chatUrl) {
-        showStatus(`
-          <p class="font-medium text-burgundy">Ссылка на ${messengerLabel} пока не подключена</p>
-          <p class="text-xs text-charcoal leading-relaxed">
-            Укажите ссылку в настройках <code>CONFIG</code> или выберите Telegram / WhatsApp для моментальной оценки.
-          </p>
-        `);
-        return;
-      }
-
-      const isTgBot = state.messenger === "telegram" && Boolean(CONFIG.TELEGRAM_BOT_USERNAME.trim());
+      submitBtn.disabled = true;
+      submitBtn.textContent = photosCount > 0
+        ? `Отправляем заявку и фото (${photosCount} шт.)...`
+        : "Отправляем заявку...";
 
       showStatus(`
-        <p class="font-medium text-graphite">Заявка сформирована — открываем ${isTgBot ? "Telegram-бота" : messengerLabel}</p>
-        <p class="text-xs text-charcoal leading-relaxed">
-          ${state.files.length > 0
-            ? `Вы выбрали ${state.files.length} фото. Подключите Go-сервер (<code>BACKEND_API_URL: "/api/lead"</code>), чтобы фото улетали автоматически, или отправьте их в открывшемся чате.`
-            : `Нажмите кнопку ниже, если чат не открылся автоматически.`}
-        </p>
-        <div class="sharp bg-ivory border border-hairline p-2.5 text-[11px] text-charcoal whitespace-pre-line">${escapeHtml(chatText)}</div>
-        <a href="${chatUrl}" target="_blank" rel="noopener noreferrer"
-           class="sharp inline-block bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
-          Открыть ${isTgBot ? "Telegram-бота" : messengerLabel} &rarr;
-        </a>
+        <p class="text-xs text-charcoal">Передаём заявку напрямую эксперту, пожалуйста подождите...</p>
       `);
 
-      openMessengerSafely(chatUrl);
+      try {
+        const response = await fetch(CONFIG.API_LEAD_URL, {
+          method: "POST",
+          body: formData
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (_) {
+          data = {};
+        }
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "Сервер временно не ответил");
+        }
+
+        const leadId = escapeHtml(data.lead_id || "");
+        const botStartUrl = data.bot_start_url ? String(data.bot_start_url) : "";
+
+        // Формируем дополнительную кнопку (только по желанию клиента, без принудительного редиректа!)
+        let optionalActionHtml = "";
+        if (selectedMessenger === "telegram") {
+          const tgUrl = botStartUrl || buildDirectMessengerUrl("telegram", buildFallbackMessageText(0));
+          optionalActionHtml = `
+            <div class="pt-1">
+              <a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener noreferrer"
+                 class="sharp inline-flex items-center gap-2 bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
+                Открыть чат в Telegram &rarr;
+              </a>
+              <p class="mt-1.5 text-[11px] text-charcoal">
+                Если Telegram не открывается — ничего страшного, заявка уже у эксперта, он свяжется с вами по телефону.
+              </p>
+            </div>
+          `;
+        } else if (selectedMessenger === "whatsapp") {
+          const waUrl = buildDirectMessengerUrl("whatsapp", `Здравствуйте! Отправил(а) заявку #${data.lead_id || ""} на оценку через сайт (${state.category}).`);
+          optionalActionHtml = `
+            <div class="pt-1">
+              <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer"
+                 class="sharp inline-flex items-center gap-2 bg-graphite hover:bg-charcoal text-ivory text-xs font-medium px-4 py-2.5 transition-colors">
+                Написать в WhatsApp (по желанию) &rarr;
+              </a>
+              <p class="mt-1.5 text-[11px] text-charcoal">
+                Если WhatsApp не работает — эксперт уже получил ваши фото и свяжется с вами сам.
+              </p>
+            </div>
+          `;
+        }
+
+        showStatus(`
+          <div class="flex items-start gap-2.5">
+            <span class="mt-1 w-2 h-2 rounded-full bg-emerald-700 shrink-0" aria-hidden="true"></span>
+            <div class="space-y-2">
+              <p class="font-medium text-graphite">
+                Заявка${leadId ? ` #${leadId}` : ""} успешно отправлена эксперту!
+              </p>
+              <p class="text-xs text-charcoal leading-relaxed">
+                ${photosCount > 0 ? `Передано фотографий: ${photosCount} шт. ` : ""}Эксперт оценит предмет и свяжется с вами в течение 5–10 минут.<br />
+                Телефон: <span class="text-graphite font-medium">${escapeHtml(phoneFormatted)}</span> &bull; Способ связи: <span class="text-graphite font-medium">${escapeHtml(messengerLabel)}</span>.
+              </p>
+              ${optionalActionHtml}
+            </div>
+          </div>
+        `);
+
+        // Очищаем загруженные фото и комментарий, чтобы избежать случайной повторной отправки
+        clearFiles();
+        commentInput.value = "";
+      } catch (err) {
+        const fallbackText = buildFallbackMessageText(photosCount);
+        const tgFallback = buildDirectMessengerUrl("telegram", fallbackText);
+        const waFallback = buildDirectMessengerUrl("whatsapp", fallbackText);
+        const errMessage = err && err.message ? escapeHtml(err.message) : "Не удалось отправить заявку через сайт.";
+
+        showStatus(`
+          <p class="font-medium text-burgundy">Не удалось отправить заявку автоматически</p>
+          <p class="text-xs text-charcoal leading-relaxed">
+            Причина: ${errMessage}. Вы можете попробовать отправить ещё раз или связаться с экспертом напрямую:
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="tel:${escapeHtml(CONFIG.PHONE_RAW)}"
+               class="sharp bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-medium px-3.5 py-2 transition-colors">
+              Позвонить ${escapeHtml(CONFIG.PHONE_DISPLAY)}
+            </a>
+            <a href="${escapeHtml(tgFallback)}" target="_blank" rel="noopener noreferrer"
+               class="sharp border border-graphite text-graphite hover:bg-graphite hover:text-ivory text-xs font-medium px-3.5 py-2 transition-colors">
+              Telegram &rarr;
+            </a>
+            <a href="${escapeHtml(waFallback)}" target="_blank" rel="noopener noreferrer"
+               class="sharp border border-graphite text-graphite hover:bg-graphite hover:text-ivory text-xs font-medium px-3.5 py-2 transition-colors">
+              WhatsApp &rarr;
+            </a>
+          </div>
+        `);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Отправить на оценку";
+      }
     });
 
-    // 7. Модальное окно «Политика конфиденциальности»
+    // 8. Модальное окно «Политика конфиденциальности»
     const privacyModal = document.getElementById("privacyModal");
     const closePrivacyBtn = document.getElementById("closePrivacyBtn");
     const acceptPrivacyBtn = document.getElementById("acceptPrivacyBtn");
@@ -1323,7 +1316,8 @@
     });
 
     // Старт
-    initStaticMessengerLinks();
+    initStaticLinks();
+    fetchPublicServerConfig();
   </script>
 </body>
 </html>
