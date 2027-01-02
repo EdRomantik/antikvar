@@ -45,6 +45,8 @@ type Config struct {
 	AppraiserPhoneRaw     string
 	AppraiserTelegram     string
 	AppraiserWhatsApp     string
+	AppraiserVK           string
+	AppraiserMax          string
 
 	// Задел на будущее для единой архитектуры мессенджеров (доставка заявок эксперту в VK / MAX)
 	VKToken  string
@@ -123,6 +125,8 @@ func loadConfig() Config {
 		AppraiserPhoneRaw:     strings.TrimSpace(os.Getenv("APPRAISER_PHONE_RAW")),
 		AppraiserTelegram:     strings.TrimPrefix(strings.TrimSpace(os.Getenv("APPRAISER_TELEGRAM")), "@"),
 		AppraiserWhatsApp:     strings.TrimSpace(os.Getenv("APPRAISER_WHATSAPP")),
+		AppraiserVK:           strings.TrimSpace(os.Getenv("APPRAISER_VK")),
+		AppraiserMax:          strings.TrimSpace(os.Getenv("APPRAISER_MAX")),
 		VKToken:               strings.TrimSpace(os.Getenv("VK_TOKEN")),
 		MaxToken:              strings.TrimSpace(os.Getenv("MAX_TOKEN")),
 	}
@@ -363,6 +367,8 @@ func normalizeMessengerCode(raw string) string {
 		return "telegram"
 	case "whatsapp", "wa":
 		return "whatsapp"
+	case "vk", "vkontakte":
+		return "vk"
 	case "max":
 		return "max"
 	case "phone", "call", "site", "":
@@ -378,6 +384,8 @@ func formatMessengerLabel(code string) string {
 		return "Telegram"
 	case "whatsapp":
 		return "WhatsApp"
+	case "vk":
+		return "ВКонтакте"
 	case "max":
 		return "MAX"
 	default:
@@ -1255,23 +1263,42 @@ func handleConfigEndpoint(cfg Config, tg *TelegramProvider) http.HandlerFunc {
 			"phone_raw":     cfg.AppraiserPhoneRaw,
 			"telegram":      cfg.AppraiserTelegram,
 			"whatsapp":      cfg.AppraiserWhatsApp,
+			"vk":            cfg.AppraiserVK,
+			"max":           cfg.AppraiserMax,
 		})
+	}
+}
+
+// handleHealthEndpoint — лёгкий эндпоинт для внешнего пинга (cron-job.org / UptimeRobot).
+func handleHealthEndpoint() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	}
 }
 
 // isAllowedImageExt разрешает отдавать только безопасные форматы изображений.
 func isAllowedImageExt(name string) bool {
 	switch strings.ToLower(filepath.Ext(name)) {
-	case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif":
+	case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif", ".ico":
 		return true
 	default:
 		return false
 	}
 }
 
-// safeStaticHandler раздаёт index.html и разрешённые изображения из папки images/ или корня проекта
-// (например, office-1.jpg и office-2.jpg), но строго блокирует .env, main.go, bot_state.json и uploads/.
-// Используем path.Clean (а не filepath.Clean), чтобы URL-пути корректно работали и на Windows, и на Linux.
+// serveFirstExistingFile отдаёт первый найденный файл из списка кандидатов.
+func serveFirstExistingFile(w http.ResponseWriter, r *http.Request, candidates ...string) bool {
+	for _, p := range candidates {
+		if info, err := os.Stat(p); err == nil && !info.IsDir() {
+			http.ServeFile(w, r, p)
+			return true
+		}
+	}
+	return false
+}
+
+// safeStaticHandler раздаёт index.html, favicon и изображения из папок images/ и image/,
+// но строго блокирует доступ к .env, main.go, bot_state.json и uploads/.
 func safeStaticHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -1285,22 +1312,36 @@ func safeStaticHandler() http.Handler {
 			return
 		}
 
+		// Главная страница без агрессивного кэширования, чтобы правки сразу были видны
 		if cleanPath == "" || cleanPath == "." || cleanPath == "index.html" {
+			w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 			http.ServeFile(w, r, "index.html")
 			return
 		}
 
-		// Запрос вида /images/office-1.jpg -> ищем в images/, а если там нет — в корне проекта
-		if strings.HasPrefix(cleanPath, "images/") {
+		// Автоматическая отдача логотипа при запросе /favicon.ico
+		if cleanPath == "favicon.ico" {
+			if serveFirstExistingFile(w, r,
+				filepath.Join("images", "logo1.png"),
+				filepath.Join("image", "logo1.png"),
+				"logo1.png",
+				filepath.Join("images", "logo.png"),
+			) {
+				return
+			}
+			http.NotFound(w, r)
+			return
+		}
+
+		// Картинки из папок /images/... и /image/...
+		if strings.HasPrefix(cleanPath, "images/") || strings.HasPrefix(cleanPath, "image/") {
 			base := path.Base(cleanPath)
 			if isAllowedImageExt(base) {
-				inImages := filepath.Join("images", base)
-				if info, err := os.Stat(inImages); err == nil && !info.IsDir() {
-					http.ServeFile(w, r, inImages)
-					return
-				}
-				if info, err := os.Stat(base); err == nil && !info.IsDir() {
-					http.ServeFile(w, r, base)
+				if serveFirstExistingFile(w, r,
+					filepath.Join("images", base),
+					filepath.Join("image", base),
+					base,
+				) {
 					return
 				}
 			}
@@ -1308,15 +1349,13 @@ func safeStaticHandler() http.Handler {
 			return
 		}
 
-		// Запрос вида /office-1.jpg напрямую из корня (только безопасные картинки, без подпапок)
+		// Картинки напрямую из корня (без доступа к служебным файлам)
 		if !strings.Contains(cleanPath, "/") && isAllowedImageExt(cleanPath) {
-			if info, err := os.Stat(cleanPath); err == nil && !info.IsDir() {
-				http.ServeFile(w, r, cleanPath)
-				return
-			}
-			inImages := filepath.Join("images", cleanPath)
-			if info, err := os.Stat(inImages); err == nil && !info.IsDir() {
-				http.ServeFile(w, r, inImages)
+			if serveFirstExistingFile(w, r,
+				cleanPath,
+				filepath.Join("images", cleanPath),
+				filepath.Join("image", cleanPath),
+			) {
 				return
 			}
 		}
@@ -1357,6 +1396,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/lead", handleLeadEndpoint(hub, store))
 	mux.HandleFunc("/api/config", handleConfigEndpoint(cfg, tgProvider))
+	mux.HandleFunc("/healthz", handleHealthEndpoint())
 	mux.Handle("/", safeStaticHandler())
 
 	srv := &http.Server{
